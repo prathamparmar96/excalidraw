@@ -504,4 +504,13 @@ export const deleteOneBoardProject = async (id: string) => {
   if (activeId === id) {
     await writeSettingValue(ACTIVE_BOARD_KEY, projects.find((p) => p.id !== id)!.id);
   }
+  try {
+    const folder = await getFolder();
+    const project = await getOneBoardProject(id);
+    if (folder && project?.name && folder.removeEntry) {
+      await folder.removeEntry(getProjectFileName(id, project.name)).catch(() => {});
+    }
+  } catch (error) {
+    console.error("OneBoard could not remove the deleted board's folder backup:", error);
+  }
 };
