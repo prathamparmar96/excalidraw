@@ -238,21 +238,39 @@ export const saveOneBoardProject = async (id: string, scene: string) => {
   );
 };
 
+type BoardSaveSnapshot = {
+  elements: readonly OrderedExcalidrawElement[];
+  appState: AppState;
+  files: BinaryFiles;
+};
+
 const pendingBoardSaves = new Map<
   string,
-  { scene: string; timer: ReturnType<typeof setTimeout> }
+  { snapshot: BoardSaveSnapshot; timer: ReturnType<typeof setTimeout> }
 >();
 
-export const queueOneBoardProjectSave = (id: string, scene: string) => {
+export const queueOneBoardProjectSave = (
+  id: string,
+  elements: readonly OrderedExcalidrawElement[],
+  appState: AppState,
+  files: BinaryFiles,
+) => {
   const pending = pendingBoardSaves.get(id);
   if (pending) clearTimeout(pending.timer);
+  const snapshot = { elements, appState, files };
   const timer = setTimeout(() => {
     pendingBoardSaves.delete(id);
-    saveOneBoardProject(id, scene).catch((error) => {
+    const serialized = serializeAsJSON(
+      snapshot.elements,
+      snapshot.appState,
+      snapshot.files,
+      "local",
+    );
+    saveOneBoardProject(id, serialized).catch((error) => {
       console.error("OneBoard board autosave failed:", error);
     });
   }, 900);
-  pendingBoardSaves.set(id, { scene, timer });
+  pendingBoardSaves.set(id, { snapshot, timer });
 };
 
 export const flushOneBoardProjectSave = async (
@@ -264,9 +282,18 @@ export const flushOneBoardProjectSave = async (
     clearTimeout(pending.timer);
     pendingBoardSaves.delete(id);
   }
-  const snapshot = scene ?? pending?.scene;
-  if (snapshot !== undefined) {
-    await saveOneBoardProject(id, snapshot);
+  const serialized =
+    scene ??
+    (pending
+      ? serializeAsJSON(
+          pending.snapshot.elements,
+          pending.snapshot.appState,
+          pending.snapshot.files,
+          "local",
+        )
+      : undefined);
+  if (serialized !== undefined) {
+    await saveOneBoardProject(id, serialized);
   }
 };
 
