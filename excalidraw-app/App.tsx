@@ -106,6 +106,7 @@ import {
 } from "./data";
 
 import { updateStaleImageStatuses } from "./data/FileManager";
+import { autosaveOneBoardProject, chooseOneBoardAutosaveFolder } from "./data/projectStorage";
 import { FileStatusStore } from "./data/fileStatusStore";
 import {
   importFromLocalStorage,
@@ -880,6 +881,7 @@ const ExcalidrawWrapper = () => {
     appState: AppState,
     files: BinaryFiles,
   ) => {
+    autosaveOneBoardProject(elements, appState, files);
     if (collabAPI?.isCollaborating()) {
       collabAPI.syncElements(elements);
     }
@@ -1144,6 +1146,14 @@ const ExcalidrawWrapper = () => {
           isCollabEnabled={isCollabAvailable}
           theme={appTheme}
           refresh={() => forceRefresh((prev) => !prev)}
+          onChooseAutosaveFolder={async () => {
+            try {
+              await chooseOneBoardAutosaveFolder();
+              setErrorMessage("Autosave folder selected. OneBoard will save the current project there automatically.");
+            } catch (error: any) {
+              setErrorMessage(error?.message || "Could not select the autosave folder.");
+            }
+          }}
         />
         <AppWelcomeScreen
           onCollabDialogOpen={onCollabDialogOpen}
