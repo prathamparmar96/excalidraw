@@ -4,6 +4,7 @@ import type { AppState, BinaryFiles } from "@excalidraw/excalidraw/types";
 import type { OrderedExcalidrawElement } from "@excalidraw/element/types";
 
 type DirectoryHandle = {
+  name?: string;
   getFileHandle(name: string, options?: { create?: boolean }): Promise<{
     createWritable(): Promise<{
       write(data: string | Blob): Promise<void>;
@@ -17,13 +18,14 @@ type DirectoryHandle = {
 const DB_NAME = "oneboard-project-storage";
 const STORE_NAME = "settings";
 const FOLDER_KEY = "autosave-folder";
-const PROJECT_FILE = "OneBoard-Autosave.oneboard";
 
 const openSettingsDB = () =>
   new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, 1);
     request.onupgradeneeded = () => {
-      request.result.createObjectStore(STORE_NAME);
+      if (!request.result.objectStoreNames.contains(STORE_NAME)) {
+        request.result.createObjectStore(STORE_NAME);
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -45,29 +47,73 @@ const getFolder = async (): Promise<DirectoryHandle | null> => {
   });
 };
 
+const requestFolderPermission = async (folder: DirectoryHandle) => {
+  let permission = await folder.queryPermission?.({ mode: "readwrite" });
+  if (permission !== "granted") {
+    permission = await folder.requestPermission?.({ mode: "readwrite" });
+  }
+  if (permission && permission !== "granted") {
+    throw new Error("OneBoard needs permission to write to your autosave folder. Choose the folder again from the menu.");
+  }
+};
+
+const safeFileName = (name: string) =>
+  name
+    .normalize("NFKD")
+    .replace(/[\\\\/:*?"<>|]/g, "-")
+    .replace(/[. ]+$/g, "")
+    .trim()
+    .slice(0, 70) || "Untitled board";
+
+const getProjectFileName = (id: string, name: string) =>
+  \`\${safeFileName(name)}-\${id.slice(0, 8)}.oneboard\`;
+
+const writeProjectToFolder = async (
+  folder: DirectoryHandle,
+  id: string,
+  name: string,
+  scene: string,
+) => {
+  await requestFolderPermission(folder);
+  const fileHandle = await folder.getFileHandle(
+    getProjectFileName(id, name),
+    { create: true },
+  );
+  const writable = await fileHandle.createWritable();
+  await writable.write(new Blob([scene], { type: "application/json" }));
+  await writable.close();
+};
+
 export const chooseOneBoardAutosaveFolder = async () => {
   const picker = (window as any).showDirectoryPicker;
   if (!picker) {
-    throw new Error("Folder autosave requires a supported Chromium-based browser on desktop.");
+    throw new Error("Folder autosave requires a supported Chromium-based browser on desktop, such as Chrome or Edge.");
   }
   const handle = (await picker({ mode: "readwrite" })) as DirectoryHandle;
-  const permission = await handle.requestPermission?.({ mode: "readwrite" });
-  if (permission && permission !== "granted") {
-    throw new Error("OneBoard was not granted permission to write to this folder.");
-  }
+  await requestFolderPermission(handle);
   const db = await openSettingsDB();
-  await new Promise<void>((resolve, reject) => {
-    const request = db.transaction(STORE_NAME, "readwrite")
-      .objectStore(STORE_NAME).put(handle, FOLDER_KEY);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-  db.close();
-  return true;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const request = db.transaction(STORE_NAME, "readwrite")
+        .objectStore(STORE_NAME).put(handle, FOLDER_KEY);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  } finally {
+    db.close();
+  }
+  return handle.name || "Selected folder";
+};
+
+export const getOneBoardAutosaveFolderName = async () => {
+  const folder = await getFolder();
+  return folder?.name || null;
 };
 
 let pendingSave: ReturnType<typeof setTimeout> | null = null;
 let latestSnapshot: {
+  id: string | null;
+  name: string;
   elements: readonly OrderedExcalidrawElement[];
   appState: AppState;
   files: BinaryFiles;
@@ -75,11 +121,13 @@ let latestSnapshot: {
 let writing = false;
 
 export const autosaveOneBoardProject = (
+  id: string | null,
+  name: string,
   elements: readonly OrderedExcalidrawElement[],
   appState: AppState,
   files: BinaryFiles,
 ) => {
-  latestSnapshot = { elements, appState, files };
+  latestSnapshot = { id, name, elements, appState, files };
   if (pendingSave) clearTimeout(pendingSave);
   pendingSave = setTimeout(async () => {
     if (writing || !latestSnapshot) return;
@@ -87,28 +135,22 @@ export const autosaveOneBoardProject = (
     const snapshot = latestSnapshot;
     try {
       const folder = await getFolder();
-      if (!folder) return;
-      let permission = await folder.queryPermission?.({ mode: "readwrite" });
-      if (permission !== "granted") {
-        permission = await folder.requestPermission?.({ mode: "readwrite" });
-      }
-      if (permission && permission !== "granted") return;
-      const fileHandle = await folder.getFileHandle(PROJECT_FILE, { create: true });
-      const writable = await fileHandle.createWritable();
+      if (!folder || !snapshot.id) return;
       const project = serializeAsJSON(
         snapshot.elements,
         snapshot.appState,
         snapshot.files,
         "local",
       );
-      await writable.write(new Blob([project], { type: "application/json" }));
-      await writable.close();
+      await writeProjectToFolder(folder, snapshot.id, snapshot.name, project);
     } catch (error) {
-      console.error("OneBoard autosave failed:", error);
+      console.error("OneBoard folder autosave failed:", error);
     } finally {
       writing = false;
       if (latestSnapshot !== snapshot) {
         autosaveOneBoardProject(
+          latestSnapshot!.id,
+          latestSnapshot!.name,
           latestSnapshot!.elements,
           latestSnapshot!.appState,
           latestSnapshot!.files,
