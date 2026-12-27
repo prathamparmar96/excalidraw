@@ -38,6 +38,7 @@ export const AppMainMenu: React.FC<{
   onChooseAutosaveFolder: () => void;
   onOpenBoards: () => void;
   projectCount: number;
+  autosaveFolderName: string | null;
 }> = React.memo((props) => {
   return (
     <MainMenu>
@@ -55,7 +56,9 @@ export const AppMainMenu: React.FC<{
       <LibraryMenuItem />
       <MainMenu.Separator />
       <MainMenu.Item onSelect={props.onChooseAutosaveFolder}>
-        Choose autosave folder…
+        {props.autosaveFolderName
+          ? `Autosave folder: ${props.autosaveFolderName}`
+          : "Choose autosave folder…"}
       </MainMenu.Item>
       {props.isCollabEnabled && (
         <MainMenu.DefaultItems.LiveCollaborationTrigger
