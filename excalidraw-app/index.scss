@@ -468,3 +468,315 @@
     transition: none !important;
   }
 }
+
+
+/* OneBoard visual refresh — YouTube-inspired graphite UI and Roboto typography.
+   Keeps OneBoard branding and Excalidraw drawing behaviour intact. */
+.oneboard-app .excalidraw {
+  --ui-font: Roboto, "Arial", sans-serif;
+  font-family: var(--ui-font);
+
+  /* Light theme: clean white surfaces and YouTube red accents. */
+  --color-primary: #cc0000;
+  --color-primary-darker: #b00000;
+  --color-primary-darkest: #8f0000;
+  --color-primary-light: #fde8e8;
+  --color-primary-light-darker: #f8d2d2;
+  --color-primary-hover: #e60012;
+  --color-brand-hover: #e60012;
+  --color-brand-active: #990000;
+  --color-selection: #ff0033;
+  --color-promo: #cc0000;
+  --color-logo-icon: #ff0033;
+  --color-logo-text: #0f0f0f;
+  --color-on-primary-container: #ffffff;
+  --color-surface-primary-container: #fce4e6;
+  --color-surface-high: #f2f2f2;
+  --color-surface-mid: #f9f9f9;
+  --color-surface-low: #f2f2f2;
+  --color-surface-lowest: #ffffff;
+  --color-on-surface: #0f0f0f;
+  --color-border-outline: #909090;
+  --color-border-outline-variant: #e5e5e5;
+  --color-gray-10: #f9f9f9;
+  --color-gray-20: #f1f1f1;
+  --color-gray-30: #e5e5e5;
+  --color-gray-40: #cfcfcf;
+  --color-gray-50: #aaaaaa;
+  --color-gray-60: #909090;
+  --color-gray-70: #606060;
+  --color-gray-80: #3f3f3f;
+  --color-gray-85: #272727;
+  --color-gray-90: #181818;
+  --color-gray-100: #0f0f0f;
+  --default-bg-color: #ffffff;
+  --input-bg-color: #ffffff;
+  --input-border-color: #d3d3d3;
+  --input-hover-bg-color: #f2f2f2;
+  --input-label-color: #606060;
+  --island-bg-color: #ffffff;
+  --island-bg-color-alt: #f9f9f9;
+  --popup-bg-color: #ffffff;
+  --popup-secondary-bg-color: #f2f2f2;
+  --popup-text-color: #0f0f0f;
+  --popup-text-inverted-color: #ffffff;
+  --default-border-color: #e5e5e5;
+  --button-hover-bg: #e5e5e5;
+  --button-active-bg: #d9d9d9;
+  --button-active-border: #cc0000;
+  --sidebar-bg-color: #ffffff;
+  --sidebar-border-color: #e5e5e5;
+  --focus-highlight-color: #cc0000;
+  --color-slider-track: #e5e5e5;
+  --color-slider-thumb: #cc0000;
+  --scrollbar-thumb: #c7c7c7;
+  --scrollbar-thumb-hover: #909090;
+  --overlay-bg-color: rgba(0, 0, 0, 0.45);
+  --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-island-stronger: 0 2px 8px rgba(0, 0, 0, 0.18), 0 12px 28px rgba(0, 0, 0, 0.12);
+  --dialog-border-color: #e5e5e5;
+
+  border-radius: 0;
+}
+
+.oneboard-app .excalidraw.theme--dark {
+  color-scheme: dark;
+
+  /* YouTube dark appearance: #0f0f0f canvas chrome, #212121 surfaces. */
+  --color-primary: #ff0033;
+  --color-primary-darker: #e6002e;
+  --color-primary-darkest: #b80025;
+  --color-primary-light: #4a2029;
+  --color-primary-light-darker: #5b2631;
+  --color-primary-hover: #ff3158;
+  --color-brand-hover: #ff3158;
+  --color-brand-active: #ff6682;
+  --color-selection: #ff0033;
+  --color-promo: #ff3158;
+  --color-logo-icon: #ff0033;
+  --color-logo-text: #f1f1f1;
+  --color-on-primary-container: #ffffff;
+  --color-surface-primary-container: #4a2029;
+  --color-surface-high: #3f3f3f;
+  --color-surface-mid: #212121;
+  --color-surface-low: #181818;
+  --color-surface-lowest: #0f0f0f;
+  --color-on-surface: #f1f1f1;
+  --color-border-outline: #717171;
+  --color-border-outline-variant: #3f3f3f;
+  --color-gray-10: #f1f1f1;
+  --color-gray-20: #e5e5e5;
+  --color-gray-30: #cfcfcf;
+  --color-gray-40: #aaaaaa;
+  --color-gray-50: #909090;
+  --color-gray-60: #717171;
+  --color-gray-70: #606060;
+  --color-gray-80: #3f3f3f;
+  --color-gray-85: #272727;
+  --color-gray-90: #181818;
+  --color-gray-100: #0f0f0f;
+  --default-bg-color: #0f0f0f;
+  --input-bg-color: #121212;
+  --input-border-color: #3f3f3f;
+  --input-hover-bg-color: #272727;
+  --input-label-color: #aaaaaa;
+  --island-bg-color: #212121;
+  --island-bg-color-alt: #181818;
+  --popup-bg-color: #212121;
+  --popup-secondary-bg-color: #272727;
+  --popup-text-color: #f1f1f1;
+  --popup-text-inverted-color: #0f0f0f;
+  --default-border-color: #303030;
+  --button-hover-bg: #3f3f3f;
+  --button-active-bg: #505050;
+  --button-active-border: #ff0033;
+  --sidebar-bg-color: #0f0f0f;
+  --sidebar-border-color: #272727;
+  --focus-highlight-color: #ff3158;
+  --color-slider-track: #505050;
+  --color-slider-thumb: #ff0033;
+  --scrollbar-thumb: #606060;
+  --scrollbar-thumb-hover: #909090;
+  --overlay-bg-color: rgba(0, 0, 0, 0.72);
+  --shadow-island: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.3);
+  --shadow-island-stronger: 0 2px 8px rgba(0, 0, 0, 0.55), 0 14px 32px rgba(0, 0, 0, 0.4);
+  --dialog-border-color: #3f3f3f;
+}
+
+/* Typography across menus, labels, controls and dialogs. */
+.oneboard-app .excalidraw,
+.oneboard-app .excalidraw button,
+.oneboard-app .excalidraw input,
+.oneboard-app .excalidraw textarea,
+.oneboard-app .excalidraw select {
+  font-family: Roboto, "Arial", sans-serif !important;
+  letter-spacing: 0;
+}
+
+.oneboard-app .excalidraw .App-toolbar,
+.oneboard-app .excalidraw .Island,
+.oneboard-app .excalidraw .dropdown-menu-container,
+.oneboard-app .excalidraw .Dialog,
+.oneboard-app .excalidraw .sidebar,
+.oneboard-app .excalidraw .context-menu {
+  border: 1px solid var(--color-border-outline-variant);
+  box-shadow: var(--shadow-island);
+}
+
+.oneboard-app .excalidraw .App-toolbar {
+  border-radius: 16px;
+  background: var(--island-bg-color);
+}
+
+.oneboard-app .excalidraw .Island {
+  border-radius: 12px;
+  background: var(--island-bg-color);
+}
+
+.oneboard-app .excalidraw .ToolIcon__icon {
+  border-radius: 10px;
+}
+
+.oneboard-app .excalidraw .ToolIcon_type_toggle.ToolIcon--checked .ToolIcon__icon {
+  background: var(--color-surface-primary-container);
+  box-shadow: 0 2px 0 var(--color-brand-active);
+}
+
+.oneboard-app .excalidraw .ToolIcon_type_toggle.ToolIcon--checked .ToolIcon__icon svg {
+  color: var(--color-on-primary-container);
+}
+
+/* YouTube-inspired menu: spacious rows, rounded active/hover states. */
+.oneboard-app .excalidraw .main-menu .dropdown-menu-container,
+.oneboard-app .excalidraw .dropdown-menu-container {
+  padding: 8px;
+  gap: 2px;
+  border-radius: 14px;
+  background: var(--island-bg-color);
+  color: var(--color-on-surface);
+}
+
+.oneboard-app .excalidraw .main-menu .dropdown-menu-item,
+.oneboard-app .excalidraw .dropdown-menu-item {
+  min-height: 40px;
+  height: auto;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--color-on-surface);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.oneboard-app .excalidraw .main-menu .dropdown-menu-item:hover,
+.oneboard-app .excalidraw .dropdown-menu-item:hover {
+  background: var(--button-hover-bg);
+}
+
+.oneboard-app .excalidraw .dropdown-menu-item.highlighted {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.oneboard-app .excalidraw .dropdown-menu-item.active-collab {
+  background: var(--color-surface-primary-container);
+  color: var(--color-on-surface);
+}
+
+.oneboard-app .excalidraw .main-menu-trigger {
+  border-radius: 50%;
+  background: var(--island-bg-color);
+  color: var(--color-on-surface);
+  box-shadow: none;
+}
+
+.oneboard-app .excalidraw .main-menu-trigger:hover {
+  background: var(--button-hover-bg);
+}
+
+/* Panels, library, settings and dialogs follow the same dark/light surfaces. */
+.oneboard-app .excalidraw .sidebar {
+  border-radius: 12px;
+  background: var(--sidebar-bg-color);
+  border-color: var(--sidebar-border-color);
+}
+
+.oneboard-app .excalidraw .sidebar-tab-trigger[data-state="active"] {
+  --button-bg: var(--color-surface-primary-container);
+  --button-border: var(--color-primary);
+  color: var(--color-on-surface);
+}
+
+.oneboard-app .excalidraw .Dialog,
+.oneboard-app .excalidraw .Modal__content,
+.oneboard-app .excalidraw .popover {
+  background: var(--island-bg-color);
+  color: var(--color-on-surface);
+  border-color: var(--dialog-border-color);
+  border-radius: 16px;
+}
+
+.oneboard-app .excalidraw input[type="text"],
+.oneboard-app .excalidraw textarea:not(.excalidraw-wysiwyg),
+.oneboard-app .excalidraw select {
+  background: var(--input-bg-color);
+  color: var(--color-on-surface);
+  border-color: var(--input-border-color);
+}
+
+.oneboard-app .excalidraw .ExcButton--color-primary.ExcButton--variant-filled {
+  --text-color: #ffffff;
+  --back-color: #ff0033;
+  --border-color: #cc0029;
+  box-shadow: 0 2px 0 #99001f;
+}
+
+.oneboard-app .excalidraw .ExcButton--color-primary.ExcButton--variant-filled:hover {
+  --back-color: #e6002e;
+}
+
+.oneboard-app .excalidraw .ExcButton--color-primary.ExcButton--variant-filled:active {
+  --back-color: #cc0029;
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Keep tactile press feedback, now with neutral graphite shadows and red accents. */
+.oneboard-app .excalidraw button:not(:disabled),
+.oneboard-app .excalidraw [role="button"]:not([aria-disabled="true"]),
+.oneboard-app .excalidraw .dropdown-menu-item,
+.oneboard-app .excalidraw .ToolIcon__icon {
+  transition:
+    transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 110ms ease,
+    background-color 110ms ease,
+    border-color 110ms ease,
+    color 110ms ease;
+}
+
+.oneboard-app .excalidraw button:not(:disabled),
+.oneboard-app .excalidraw [role="button"]:not([aria-disabled="true"]),
+.oneboard-app .excalidraw .dropdown-menu-item {
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.oneboard-app .excalidraw button:not(:disabled):active,
+.oneboard-app .excalidraw [role="button"]:not([aria-disabled="true"]):active,
+.oneboard-app .excalidraw .dropdown-menu-item:active,
+.oneboard-app .excalidraw .ToolIcon__icon:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.oneboard-app .excalidraw :focus-visible {
+  outline: 2px solid var(--focus-highlight-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oneboard-app .excalidraw button,
+  .oneboard-app .excalidraw [role="button"],
+  .oneboard-app .excalidraw .dropdown-menu-item,
+  .oneboard-app .excalidraw .ToolIcon__icon {
+    transition: none !important;
+  }
+}
