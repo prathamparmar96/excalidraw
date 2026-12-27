@@ -32,6 +32,7 @@ import {
 import polyfill from "@excalidraw/excalidraw/polyfill";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadFromBlob } from "@excalidraw/excalidraw/data/blob";
+import { serializeAsJSON } from "@excalidraw/excalidraw/data/json";
 import { t } from "@excalidraw/excalidraw/i18n";
 
 import {
@@ -93,6 +94,7 @@ import Collab, {
 } from "./collab/Collab";
 import { AppFooter } from "./components/AppFooter";
 import { AppMainMenu } from "./components/AppMainMenu";
+import { BoardManager } from "./components/BoardManager";
 import { AppWelcomeScreen } from "./components/AppWelcomeScreen";
 import { TopErrorBoundary } from "./components/TopErrorBoundary";
 
@@ -104,7 +106,22 @@ import {
 } from "./data";
 
 import { updateStaleImageStatuses } from "./data/FileManager";
-import { autosaveOneBoardProject, chooseOneBoardAutosaveFolder } from "./data/projectStorage";
+import {
+  autosaveOneBoardProject,
+  chooseOneBoardAutosaveFolder,
+  createOneBoardProject,
+  deleteOneBoardProject,
+  duplicateOneBoardProject,
+  flushOneBoardProjectSave,
+  getActiveOneBoardProjectId,
+  getOneBoardProject,
+  listOneBoardProjects,
+  queueOneBoardProjectSave,
+  renameOneBoardProject,
+  setActiveOneBoardProjectId,
+} from "./data/projectStorage";
+
+import type { OneBoardProjectSummary } from "./data/projectStorage";
 import { FileStatusStore } from "./data/fileStatusStore";
 import {
   importFromLocalStorage,
@@ -384,6 +401,226 @@ const ExcalidrawWrapper = () => {
   }
 
   const debugCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  const [projects, setProjects] = useState<OneBoardProjectSummary[]>([]);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [isBoardManagerOpen, setIsBoardManagerOpen] = useState(false);
+  const activeProjectIdRef = useRef<string | null>(null);
+  const isSwitchingProjectRef = useRef(false);
+  const projectsInitializedRef = useRef(false);
+
+  const getCurrentBoardSnapshot = useCallback(() => {
+    if (!excalidrawAPI) return null;
+    return serializeAsJSON(
+      excalidrawAPI.getSceneElementsIncludingDeleted(),
+      excalidrawAPI.getAppState(),
+      excalidrawAPI.getFiles(),
+      "local",
+    );
+  }, [excalidrawAPI]);
+
+  const saveActiveBoard = useCallback(async () => {
+    const id = activeProjectIdRef.current;
+    const snapshot = getCurrentBoardSnapshot();
+    if (id && snapshot) {
+      await flushOneBoardProjectSave(id, snapshot);
+    }
+  }, [getCurrentBoardSnapshot]);
+
+  const refreshProjects = useCallback(async () => {
+    setProjects(await listOneBoardProjects());
+  }, []);
+
+  const activateBoard = useCallback(
+    async (id: string, saveCurrent = true) => {
+      if (!excalidrawAPI || excalidrawAPI.isDestroyed) return;
+      if (saveCurrent) await saveActiveBoard();
+
+      const project = await getOneBoardProject(id);
+      if (!project) {
+        throw new Error("This board could not be found in local storage.");
+      }
+
+      const parsed = JSON.parse(project.scene) as {
+        elements?: OrderedExcalidrawElement[];
+        appState?: Partial<AppState>;
+        files?: BinaryFiles;
+      };
+
+      isSwitchingProjectRef.current = true;
+      excalidrawAPI.resetScene();
+      const files = Object.values(parsed.files || {});
+      if (files.length) excalidrawAPI.addFiles(files);
+      excalidrawAPI.updateScene({
+        elements: parsed.elements || [],
+        appState: {
+          ...(parsed.appState || {}),
+          name: project.name,
+        },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+      excalidrawAPI.history.clear();
+
+      activeProjectIdRef.current = id;
+      setActiveProjectId(id);
+      await setActiveOneBoardProjectId(id);
+      await refreshProjects();
+      window.setTimeout(() => {
+        isSwitchingProjectRef.current = false;
+      }, 120);
+    },
+    [excalidrawAPI, refreshProjects, saveActiveBoard],
+  );
+
+  useEffect(() => {
+    if (!excalidrawAPI || projectsInitializedRef.current) return;
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const initializeProjects = async () => {
+      if (cancelled || excalidrawAPI.isDestroyed) return;
+      if (excalidrawAPI.getAppState().isLoading) {
+        timer = window.setTimeout(initializeProjects, 100);
+        return;
+      }
+
+      projectsInitializedRef.current = true;
+      try {
+        let storedProjects = await listOneBoardProjects();
+        if (cancelled) return;
+
+        if (storedProjects.length === 0) {
+          const currentScene = serializeAsJSON(
+            excalidrawAPI.getSceneElementsIncludingDeleted(),
+            excalidrawAPI.getAppState(),
+            excalidrawAPI.getFiles(),
+            "local",
+          );
+          const initialName =
+            excalidrawAPI.getAppState().name?.trim() || "My first board";
+          const created = await createOneBoardProject(initialName, currentScene);
+          await setActiveOneBoardProjectId(created.id);
+          activeProjectIdRef.current = created.id;
+          setActiveProjectId(created.id);
+          storedProjects = await listOneBoardProjects();
+          setProjects(storedProjects);
+        } else {
+          const savedActiveId = await getActiveOneBoardProjectId();
+          const firstProject =
+            storedProjects.find((project) => project.id === savedActiveId) ||
+            storedProjects[0];
+          await activateBoard(firstProject.id, false);
+        }
+      } catch (error: any) {
+        projectsInitializedRef.current = false;
+        setErrorMessage(
+          error?.message || "OneBoard could not load your local boards.",
+        );
+      }
+    };
+
+    void initializeProjects();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [excalidrawAPI, activateBoard]);
+
+  const handleCreateBoard = useCallback(async () => {
+    if (!excalidrawAPI) return;
+    try {
+      await saveActiveBoard();
+      const name = "Untitled board";
+      const newAppState = { ...getDefaultAppState(), name };
+      const blankScene = serializeAsJSON([], newAppState, {}, "local");
+
+      isSwitchingProjectRef.current = true;
+      excalidrawAPI.resetScene();
+      excalidrawAPI.updateScene({
+        appState: { name },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+      excalidrawAPI.history.clear();
+
+      const created = await createOneBoardProject(name, blankScene);
+      await setActiveOneBoardProjectId(created.id);
+      activeProjectIdRef.current = created.id;
+      setActiveProjectId(created.id);
+      await refreshProjects();
+      setIsBoardManagerOpen(false);
+      window.setTimeout(() => {
+        isSwitchingProjectRef.current = false;
+      }, 120);
+    } catch (error: any) {
+      isSwitchingProjectRef.current = false;
+      setErrorMessage(error?.message || "Could not create a new board.");
+    }
+  }, [excalidrawAPI, refreshProjects, saveActiveBoard]);
+
+  const handleOpenBoard = useCallback(
+    async (id: string) => {
+      try {
+        await activateBoard(id);
+        setIsBoardManagerOpen(false);
+      } catch (error: any) {
+        setErrorMessage(error?.message || "Could not open this board.");
+      }
+    },
+    [activateBoard],
+  );
+
+  const handleRenameBoard = useCallback(
+    async (id: string, name: string) => {
+      try {
+        await renameOneBoardProject(id, name);
+        if (id === activeProjectIdRef.current && excalidrawAPI) {
+          excalidrawAPI.updateScene({
+            appState: { name },
+            captureUpdate: CaptureUpdateAction.NEVER,
+          });
+          const snapshot = getCurrentBoardSnapshot();
+          if (snapshot) await flushOneBoardProjectSave(id, snapshot);
+        }
+        await refreshProjects();
+      } catch (error: any) {
+        setErrorMessage(error?.message || "Could not rename this board.");
+      }
+    },
+    [excalidrawAPI, getCurrentBoardSnapshot, refreshProjects],
+  );
+
+  const handleDuplicateBoard = useCallback(
+    async (id: string) => {
+      try {
+        if (id === activeProjectIdRef.current) await saveActiveBoard();
+        await duplicateOneBoardProject(id);
+        await refreshProjects();
+      } catch (error: any) {
+        setErrorMessage(error?.message || "Could not duplicate this board.");
+      }
+    },
+    [refreshProjects, saveActiveBoard],
+  );
+
+  const handleDeleteBoard = useCallback(
+    async (id: string) => {
+      try {
+        if (id === activeProjectIdRef.current) await saveActiveBoard();
+        await deleteOneBoardProject(id);
+        const storedProjects = await listOneBoardProjects();
+        setProjects(storedProjects);
+        if (id === activeProjectIdRef.current) {
+          activeProjectIdRef.current = null;
+          const nextProject = storedProjects[0];
+          if (nextProject) await activateBoard(nextProject.id, false);
+        }
+      } catch (error: any) {
+        setErrorMessage(error?.message || "Could not delete this board.");
+      }
+    },
+    [activateBoard, saveActiveBoard],
+  );
+
 
   // OneBoard toolbar controls: drag, hide/show, and remember user preferences.
   useEffect(() => {
@@ -957,6 +1194,12 @@ const ExcalidrawWrapper = () => {
     files: BinaryFiles,
   ) => {
     autosaveOneBoardProject(elements, appState, files);
+    if (activeProjectIdRef.current && !isSwitchingProjectRef.current) {
+      queueOneBoardProjectSave(
+        activeProjectIdRef.current,
+        serializeAsJSON(elements, appState, files, "local"),
+      );
+    }
     if (collabAPI?.isCollaborating()) {
       collabAPI.syncElements(elements);
     }
@@ -1198,6 +1441,8 @@ const ExcalidrawWrapper = () => {
           isCollabEnabled={isCollabAvailable}
           theme={appTheme}
           refresh={() => forceRefresh((prev) => !prev)}
+          onOpenBoards={() => setIsBoardManagerOpen(true)}
+          projectCount={projects.length}
           onChooseAutosaveFolder={async () => {
             try {
               await chooseOneBoardAutosaveFolder();
@@ -1377,6 +1622,17 @@ const ExcalidrawWrapper = () => {
           />
         )}
       </Excalidraw>
+      <BoardManager
+        open={isBoardManagerOpen}
+        projects={projects}
+        activeProjectId={activeProjectId}
+        onClose={() => setIsBoardManagerOpen(false)}
+        onCreate={handleCreateBoard}
+        onOpen={handleOpenBoard}
+        onRename={handleRenameBoard}
+        onDuplicate={handleDuplicateBoard}
+        onDelete={handleDeleteBoard}
+      />
     </div>
   );
 };
