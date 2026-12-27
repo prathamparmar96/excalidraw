@@ -16,7 +16,6 @@ import { PenModeButton } from "./PenModeButton";
 import Stack from "./Stack";
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
 import {
-  drawShapeToolIcon,
   EmbedIcon,
   frameToolIcon,
   ImageIcon,
@@ -33,7 +32,6 @@ import {
   EllipseToolButton,
   EraserToolButton,
   FreedrawToolPopover,
-  FreedrawToolButton,
   getToolLetter,
   getToolShortcut,
   HandToolButton,
@@ -77,7 +75,6 @@ const ExtraToolsDropdown = ({
 
   const imageToolSelected = activeTool.type === "image";
   const frameToolSelected = activeTool.type === "frame";
-  const drawShapeToolSelected = activeTool.type === "autoshape";
   const laserToolSelected = activeTool.type === "laser";
   const bucketFillToolSelected = activeTool.type === "bucketfill";
   const lassoToolSelected =
@@ -98,7 +95,6 @@ const ExtraToolsDropdown = ({
             imageToolSelected ||
             frameToolSelected ||
             embeddableToolSelected ||
-            (isFullStylesPanel && drawShapeToolSelected) ||
             lassoToolSelected ||
             bucketFillToolSelected ||
             // in collab we're already highlighting the laser button
@@ -184,16 +180,6 @@ const ExtraToolsDropdown = ({
           disabled={isToolButtonDisabled(app, "embeddable")}
         >
           {t("toolBar.embeddable")}
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          onSelect={() => app.setActiveTool({ type: "autoshape" })}
-          icon={drawShapeToolIcon}
-          shortcut={getToolShortcut("autoshape")}
-          data-testid="toolbar-autoshape"
-          selected={drawShapeToolSelected}
-          disabled={isToolButtonDisabled(app, "autoshape")}
-        >
-          {t("toolBar.autoshape")}
         </DropdownMenu.Item>
         <DropdownMenu.Item
           onSelect={() => app.setActiveTool({ type: "laser" })}
@@ -340,12 +326,7 @@ export const Toolbar = ({
         {shows("ellipse") && <EllipseToolButton {...toolProps} />}
         {shows("arrow") && <ArrowToolButton {...toolProps} />}
         {shows("line") && <LineToolButton {...toolProps} />}
-        {shows("freedraw") &&
-          (isCompactStylesPanel ? (
-            <FreedrawToolPopover {...toolProps} />
-          ) : (
-            <FreedrawToolButton {...toolProps} />
-          ))}
+        {shows("freedraw") && <FreedrawToolPopover {...toolProps} />}
         {shows("text") && <TextToolButton {...toolProps} />}
         {shows("stickynote") && <StickyNoteToolButton {...toolProps} />}
         {shows("eraser") && <EraserToolButton {...toolProps} />}
