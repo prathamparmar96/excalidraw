@@ -1,13 +1,33 @@
-import { eyeIcon } from "@excalidraw/excalidraw/components/icons";
+import { eyeIcon, LibraryIcon } from "@excalidraw/excalidraw/components/icons";
+import { useExcalidrawSetAppState } from "@excalidraw/excalidraw/components/App.context";
 import { MainMenu } from "@excalidraw/excalidraw/index";
 import React from "react";
 
-import { isDevEnv } from "@excalidraw/common";
+import { DEFAULT_SIDEBAR, LIBRARY_SIDEBAR_TAB, isDevEnv } from "@excalidraw/common";
 
 import type { Theme } from "@excalidraw/element/types";
 
 import { LanguageList } from "../app-language/LanguageList";
 import { saveDebugState } from "./DebugCanvas";
+
+const LibraryMenuItem = () => {
+  const setAppState = useExcalidrawSetAppState();
+  return (
+    <MainMenu.Item
+      icon={LibraryIcon}
+      onSelect={() =>
+        setAppState({
+          openSidebar: {
+            name: DEFAULT_SIDEBAR.name,
+            tab: LIBRARY_SIDEBAR_TAB,
+          },
+        })
+      }
+    >
+      Library
+    </MainMenu.Item>
+  );
+};
 
 export const AppMainMenu: React.FC<{
   onCollabDialogOpen: () => any;
@@ -23,6 +43,7 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.SaveToActiveFile />
       <MainMenu.DefaultItems.Export />
       <MainMenu.DefaultItems.SaveAsImage />
+      <LibraryMenuItem />
       <MainMenu.Separator />
       <MainMenu.Item onSelect={props.onChooseAutosaveFolder}>
         Choose autosave folder…
