@@ -570,6 +570,7 @@ const ExcalidrawWrapper = () => {
       const name = "Untitled board";
       const newAppState = { ...getDefaultAppState(), name, theme: editorTheme };
       const blankScene = serializeAsJSON([], newAppState, {}, "local");
+      const created = await createOneBoardProject(name, blankScene);
 
       isSwitchingProjectRef.current = true;
       excalidrawAPI.resetScene();
@@ -579,7 +580,6 @@ const ExcalidrawWrapper = () => {
       });
       excalidrawAPI.history.clear();
 
-      const created = await createOneBoardProject(name, blankScene);
       await setActiveOneBoardProjectId(created.id);
       activeProjectIdRef.current = created.id;
       setActiveProjectId(created.id);
