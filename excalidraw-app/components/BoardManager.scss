@@ -1,0 +1,501 @@
+.oneboard-projects-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.76);
+  color: #f1f1f1;
+  font-family: Roboto, Arial, sans-serif;
+}
+
+.oneboard-projects-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  max-height: min(820px, calc(100vh - 40px));
+  overflow: hidden;
+  border: 1px solid #3f3f3f;
+  border-radius: 18px;
+  background: #0f0f0f;
+  color: #f1f1f1;
+  box-shadow: 0 18px 70px rgba(0, 0, 0, 0.56);
+}
+
+.oneboard-projects-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 28px 20px;
+  border-bottom: 1px solid #272727;
+}
+
+.oneboard-projects-eyebrow {
+  margin: 0 0 8px;
+  color: #ff3158;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.oneboard-projects-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.oneboard-projects-subtitle {
+  margin: 7px 0 0;
+  color: #aaaaaa;
+  font-size: 13px;
+}
+
+.oneboard-projects-close,
+.oneboard-project-more {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.oneboard-projects-close {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.oneboard-projects-close:hover,
+.oneboard-project-more:hover {
+  background: #3f3f3f;
+}
+
+.oneboard-projects-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 28px;
+  color: #aaaaaa;
+  font-size: 13px;
+}
+
+.oneboard-projects-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: #ff0033;
+  color: #ffffff;
+  cursor: pointer;
+  font: 600 13px Roboto, Arial, sans-serif;
+}
+
+.oneboard-projects-create:hover {
+  background: #e6002e;
+}
+
+.oneboard-projects-create:active,
+.oneboard-project-more:active,
+.oneboard-projects-close:active {
+  transform: translateY(2px);
+}
+
+.oneboard-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  padding: 4px 28px 24px;
+  overflow: auto;
+}
+
+.oneboard-project-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #303030;
+  border-radius: 14px;
+  background: #181818;
+  overflow: visible;
+}
+
+.oneboard-project-card.is-active {
+  border-color: #ff0033;
+  box-shadow: 0 0 0 1px rgba(255, 0, 51, 0.26);
+}
+
+.oneboard-project-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 142px;
+  padding: 16px;
+  border: 0;
+  border-radius: 13px 13px 0 0;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(255, 255, 255, 0.035), transparent 55%),
+    #111111;
+  cursor: pointer;
+}
+
+.oneboard-project-preview-paper {
+  position: relative;
+  display: block;
+  width: 88%;
+  height: 82%;
+  overflow: hidden;
+  border: 1px solid #3f3f3f;
+  border-radius: 9px;
+  background: #202020;
+  transform: rotate(-1.5deg);
+}
+
+.oneboard-project-preview-line {
+  position: absolute;
+  left: 13%;
+  width: 75%;
+  height: 2px;
+  border-radius: 4px;
+  background: #a7a7a7;
+  transform: rotate(-11deg);
+}
+
+.oneboard-project-preview-line.line-one {
+  top: 34%;
+}
+
+.oneboard-project-preview-line.line-two {
+  top: 62%;
+  left: 25%;
+  width: 62%;
+  transform: rotate(12deg);
+}
+
+.oneboard-project-preview-shape {
+  position: absolute;
+  top: 20%;
+  left: 35%;
+  width: 28%;
+  height: 36%;
+  border: 2px solid #ff3158;
+  border-radius: 8px;
+  background: rgba(255, 0, 51, 0.12);
+}
+
+.oneboard-project-active-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #ff0033;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.oneboard-project-card-details {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 74px;
+  padding: 12px 12px 10px 14px;
+}
+
+.oneboard-project-card-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.oneboard-project-name {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: #f1f1f1;
+  cursor: pointer;
+  font: 600 14px Roboto, Arial, sans-serif;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oneboard-project-name:hover {
+  color: #ff6682;
+}
+
+.oneboard-project-card-copy p {
+  margin: 6px 0 0;
+  color: #aaaaaa;
+  font-size: 11px;
+}
+
+.oneboard-project-menu-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.oneboard-project-more {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.oneboard-project-menu {
+  position: absolute;
+  z-index: 5;
+  top: 38px;
+  right: 0;
+  width: 164px;
+  padding: 6px;
+  border: 1px solid #3f3f3f;
+  border-radius: 12px;
+  background: #282828;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.oneboard-project-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f1f1f1;
+  cursor: pointer;
+  font: 13px Roboto, Arial, sans-serif;
+  text-align: left;
+}
+
+.oneboard-project-menu button:hover {
+  background: #3f3f3f;
+}
+
+.oneboard-project-menu button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.oneboard-project-menu button.is-danger,
+.oneboard-project-delete-confirm .is-danger {
+  color: #ff6682;
+}
+
+.oneboard-project-rename-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.oneboard-project-rename-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 8px;
+  border: 1px solid #606060;
+  border-radius: 7px;
+  background: #0f0f0f;
+  color: #f1f1f1;
+  font: 13px Roboto, Arial, sans-serif;
+}
+
+.oneboard-project-rename-form div,
+.oneboard-project-delete-confirm div {
+  display: flex;
+  gap: 6px;
+}
+
+.oneboard-project-rename-form button,
+.oneboard-project-delete-confirm button {
+  padding: 5px 9px;
+  border: 1px solid #505050;
+  border-radius: 7px;
+  background: #303030;
+  color: #f1f1f1;
+  cursor: pointer;
+  font: 11px Roboto, Arial, sans-serif;
+}
+
+.oneboard-project-rename-form button[type="submit"] {
+  border-color: #ff0033;
+  background: #ff0033;
+  color: #ffffff;
+}
+
+.oneboard-project-rename-form button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.oneboard-project-delete-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid #3f3f3f;
+  color: #f1f1f1;
+  font-size: 11px;
+}
+
+.oneboard-projects-empty {
+  display: grid;
+  justify-items: center;
+  padding: 46px 20px 56px;
+  text-align: center;
+}
+
+.oneboard-projects-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: #282828;
+  color: #ff3158;
+  font-size: 28px;
+}
+
+.oneboard-projects-empty h3 {
+  margin: 16px 0 4px;
+  font-size: 17px;
+}
+
+.oneboard-projects-empty p {
+  margin: 0 0 18px;
+  color: #aaaaaa;
+  font-size: 13px;
+}
+
+.oneboard-projects-footer {
+  padding: 14px 28px;
+  border-top: 1px solid #272727;
+  color: #909090;
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .oneboard-projects-overlay {
+    padding: 8px;
+  }
+
+  .oneboard-projects-dialog {
+    max-height: calc(100vh - 16px);
+    border-radius: 14px;
+  }
+
+  .oneboard-projects-header {
+    padding: 20px 18px 16px;
+  }
+
+  .oneboard-projects-toolbar {
+    padding: 14px 18px;
+  }
+
+  .oneboard-projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 4px 18px 18px;
+  }
+
+  .oneboard-project-preview {
+    height: 110px;
+  }
+
+  .oneboard-projects-footer {
+    padding: 12px 18px;
+  }
+}
+
+/* Light theme uses the same YouTube layout on clean white surfaces. */
+.oneboard-projects-dialog.is-light {
+  border-color: #e5e5e5;
+  background: #ffffff;
+  color: #0f0f0f;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-projects-header,
+.oneboard-projects-dialog.is-light .oneboard-projects-footer {
+  border-color: #e5e5e5;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-projects-subtitle,
+.oneboard-projects-dialog.is-light .oneboard-projects-toolbar,
+.oneboard-projects-dialog.is-light .oneboard-project-card-copy p,
+.oneboard-projects-dialog.is-light .oneboard-projects-empty p,
+.oneboard-projects-dialog.is-light .oneboard-projects-footer {
+  color: #606060;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-card {
+  border-color: #e5e5e5;
+  background: #f9f9f9;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-preview {
+  background: #f1f1f1;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-preview-paper {
+  border-color: #d3d3d3;
+  background: #ffffff;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-name,
+.oneboard-projects-dialog.is-light .oneboard-project-delete-confirm {
+  color: #0f0f0f;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-more,
+.oneboard-projects-dialog.is-light .oneboard-projects-close {
+  color: #0f0f0f;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-more:hover,
+.oneboard-projects-dialog.is-light .oneboard-projects-close:hover {
+  background: #e5e5e5;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-menu {
+  border-color: #e5e5e5;
+  background: #ffffff;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-menu button {
+  color: #0f0f0f;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-menu button:hover {
+  background: #f1f1f1;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-rename-form input {
+  border-color: #d3d3d3;
+  background: #ffffff;
+  color: #0f0f0f;
+}
+
+.oneboard-projects-dialog.is-light .oneboard-project-rename-form button,
+.oneboard-projects-dialog.is-light .oneboard-project-delete-confirm button {
+  border-color: #d3d3d3;
+  background: #f2f2f2;
+  color: #0f0f0f;
+}
