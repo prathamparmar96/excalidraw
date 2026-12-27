@@ -109,6 +109,7 @@ import { updateStaleImageStatuses } from "./data/FileManager";
 import {
   chooseOneBoardAutosaveFolder,
   exportOneBoardProjectFile,
+  getOneBoardAutosaveFolderName,
   importOneBoardProjectFile,
   saveOneBoardProjectToAutosaveFolder,
   createOneBoardProject,
@@ -408,6 +409,7 @@ const ExcalidrawWrapper = () => {
   const [projects, setProjects] = useState<OneBoardProjectSummary[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [isBoardManagerOpen, setIsBoardManagerOpen] = useState(false);
+  const [autosaveFolderName, setAutosaveFolderName] = useState<string | null>(null);
   const activeProjectIdRef = useRef<string | null>(null);
   const isSwitchingProjectRef = useRef(false);
   const projectsInitializedRef = useRef(false);
@@ -415,6 +417,12 @@ const ExcalidrawWrapper = () => {
   const initializeProjectsRef = useRef<(() => Promise<void>) | null>(null);
   const isCollaboratingRef = useRef(isCollaborating);
   isCollaboratingRef.current = isCollaborating;
+
+  useEffect(() => {
+    getOneBoardAutosaveFolderName()
+      .then(setAutosaveFolderName)
+      .catch((error) => console.error("Could not read OneBoard autosave folder:", error));
+  }, []);
 
   const getCurrentBoardSnapshot = useCallback(() => {
     if (!excalidrawAPI) return null;
@@ -1536,9 +1544,11 @@ const ExcalidrawWrapper = () => {
             }
           }}
           projectCount={projects.length}
+          autosaveFolderName={autosaveFolderName}
           onChooseAutosaveFolder={async () => {
             try {
-              await chooseOneBoardAutosaveFolder();
+              const selectedFolder = await chooseOneBoardAutosaveFolder();
+              setAutosaveFolderName(selectedFolder);
               await saveActiveBoard();
               const savedBoards = await listOneBoardProjects();
               await Promise.all(
