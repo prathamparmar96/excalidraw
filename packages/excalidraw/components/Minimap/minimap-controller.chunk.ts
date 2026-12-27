@@ -51,6 +51,7 @@ const MAX_ENCODING_LOAD = 0.05;
 export class MinimapController {
   private canvas: HTMLCanvasElement | null = null;
   private worker: Worker | null = null;
+  private workerStartupTimer: number | null = null;
   private fallback: ReturnType<MinimapShared["createMinimapEndpoint"]> | null =
     null;
   private shared: MinimapShared | null = null;
@@ -146,14 +147,30 @@ export class MinimapController {
         }
 
         const worker = new Worker(WorkerUrl, { type: "module" });
-        worker.onmessage = (event: MessageEvent<MinimapOutMessage>) =>
+        worker.onmessage = (event: MessageEvent<MinimapOutMessage>) => {
+          this.clearWorkerStartupTimer();
           this.onFrame(event.data);
-        worker.onerror = () => this.restartOnMainThread();
+        };
+        worker.onerror = () => {
+          console.warn("OneBoard minimap worker failed; switching to the main thread.");
+          this.restartOnMainThread();
+        };
+        worker.onmessageerror = () => {
+          console.warn("OneBoard minimap worker returned an unreadable message; switching to the main thread.");
+          this.restartOnMainThread();
+        };
         const offscreen = canvas.transferControlToOffscreen();
+        this.worker = worker;
+        this.workerStartupTimer = this.app.ownerWindow.setTimeout(() => {
+          this.workerStartupTimer = null;
+          if (this.worker && !this.transform) {
+            console.warn("OneBoard minimap worker did not render its first frame; switching to the main thread.");
+            this.restartOnMainThread();
+          }
+        }, 3000);
         worker.postMessage({ type: "init", canvas: offscreen, config }, [
           offscreen,
         ]);
-        this.worker = worker;
       } catch (error) {
         console.warn(
           "Failed to render the minimap in a worker, falling back to the main thread.",
@@ -219,8 +236,17 @@ export class MinimapController {
     });
   }
 
+  /** clears the worker startup watchdog, if it is still pending */
+  private clearWorkerStartupTimer() {
+    if (this.workerStartupTimer !== null) {
+      this.app.ownerWindow.clearTimeout(this.workerStartupTimer);
+      this.workerStartupTimer = null;
+    }
+  }
+
   /** tears down everything but the instance itself, so it can be restarted */
   private teardown() {
+    this.clearWorkerStartupTimer();
     for (const cleanup of this.cleanups) {
       cleanup();
     }
