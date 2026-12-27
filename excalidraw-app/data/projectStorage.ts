@@ -13,6 +13,7 @@ type DirectoryHandle = {
   }>;
   queryPermission?(descriptor: { mode: "readwrite" }): Promise<PermissionState>;
   requestPermission?(descriptor: { mode: "readwrite" }): Promise<PermissionState>;
+  removeEntry?(name: string): Promise<void>;
 };
 
 const DB_NAME = "oneboard-project-storage";
@@ -269,6 +270,14 @@ export const createOneBoardProject = async (
     },
     ...projects.filter((item) => item.id !== project.id),
   ]);
+  try {
+    const folder = await getFolder();
+    if (folder) {
+      await writeProjectToFolder(folder, project.id, project.name, scene);
+    }
+  } catch (error) {
+    console.error("OneBoard could not create the folder backup; the browser copy is safe:", error);
+  }
   return {
     id: project.id,
     name: project.name,
@@ -366,6 +375,7 @@ export const renameOneBoardProject = async (id: string, name: string) => {
   }
   const project = await getOneBoardProject(id);
   if (!project) throw new Error("This board no longer exists.");
+  const previousName = project.name;
   project.name = cleanName;
   project.updatedAt = Date.now();
   await writeSettingValue(`${BOARD_RECORD_PREFIX}${id}`, project);
@@ -378,6 +388,18 @@ export const renameOneBoardProject = async (id: string, name: string) => {
         : item,
     ),
   );
+  try {
+    const folder = await getFolder();
+    if (folder) {
+      await requestFolderPermission(folder);
+      if (folder.removeEntry && previousName !== cleanName) {
+        await folder.removeEntry(getProjectFileName(id, previousName)).catch(() => {});
+      }
+      await writeProjectToFolder(folder, id, project.name, project.scene);
+    }
+  } catch (error) {
+    console.error("OneBoard could not update the folder backup; the browser copy is safe:", error);
+  }
 };
 
 export const duplicateOneBoardProject = async (id: string) => {
