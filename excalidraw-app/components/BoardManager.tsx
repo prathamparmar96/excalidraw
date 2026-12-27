@@ -248,7 +248,7 @@ export const BoardManager = ({
         )}
 
         <footer className="oneboard-projects-footer">
-          Projects are stored locally in this browser. Use project export to move a board to another device.
+          Boards currently stay in this browser. Folder-based per-board autosave and portable project files are part of the upcoming file-management phase.
         </footer>
       </section>
     </div>
