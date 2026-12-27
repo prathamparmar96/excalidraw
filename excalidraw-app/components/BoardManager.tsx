@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 import type { OneBoardProjectSummary } from "../data/projectStorage";
 
@@ -15,6 +15,8 @@ export type BoardManagerProps = {
   onRename: (id: string, name: string) => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
+  onExport: (id: string) => void;
+  onImport: (file: File) => void;
 };
 
 const formatUpdatedAt = (timestamp: number) => {
@@ -39,7 +41,10 @@ export const BoardManager = ({
   onRename,
   onDuplicate,
   onDelete,
+  onExport,
+  onImport,
 }: BoardManagerProps) => {
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -97,13 +102,33 @@ export const BoardManager = ({
 
         <div className="oneboard-projects-toolbar">
           <span>{projects.length} {projects.length === 1 ? "board" : "boards"}</span>
-          <button
-            type="button"
-            className="oneboard-projects-create"
-            onClick={onCreate}
-          >
-            <span aria-hidden="true">＋</span> New board
-          </button>
+          <div className="oneboard-projects-toolbar-actions">
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".oneboard,application/vnd.oneboard.project+json"
+              hidden
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) onImport(file);
+                event.currentTarget.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="oneboard-projects-import"
+              onClick={() => importInputRef.current?.click()}
+            >
+              Import file
+            </button>
+            <button
+              type="button"
+              className="oneboard-projects-create"
+              onClick={onCreate}
+            >
+              <span aria-hidden="true">＋</span> New board
+            </button>
+          </div>
         </div>
 
         {projects.length === 0 ? (
@@ -209,6 +234,16 @@ export const BoardManager = ({
                           <button
                             type="button"
                             role="menuitem"
+                            onClick={() => {
+                              onExport(project.id);
+                              setOpenMenuId(null);
+                            }}
+                          >
+                            <span>⇩</span> Export project file
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
                             className="is-danger"
                             disabled={projects.length <= 1}
                             onClick={() => {
@@ -248,7 +283,7 @@ export const BoardManager = ({
         )}
 
         <footer className="oneboard-projects-footer">
-          Boards currently stay in this browser. Folder-based per-board autosave and portable project files are part of the upcoming file-management phase.
+Import or export a .oneboard project file to move the complete board, including embedded images, to another device. Choose an autosave folder from the main menu to keep a separate file for every board.
         </footer>
       </section>
     </div>
