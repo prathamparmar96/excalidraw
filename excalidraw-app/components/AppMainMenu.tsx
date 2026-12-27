@@ -36,6 +36,8 @@ export const AppMainMenu: React.FC<{
   theme: Theme | "system";
   refresh: () => void;
   onChooseAutosaveFolder: () => void;
+  onOpenBoards: () => void;
+  projectCount: number;
 }> = React.memo((props) => {
   return (
     <MainMenu>
@@ -43,6 +45,13 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.SaveToActiveFile />
       <MainMenu.DefaultItems.Export />
       <MainMenu.DefaultItems.SaveAsImage />
+      <MainMenu.Item
+        onSelect={props.onOpenBoards}
+        disabled={props.isCollaborating}
+        data-testid="oneboard-open-boards"
+      >
+        Boards &amp; Projects ({props.projectCount})
+      </MainMenu.Item>
       <LibraryMenuItem />
       <MainMenu.Separator />
       <MainMenu.Item onSelect={props.onChooseAutosaveFolder}>
