@@ -39,3 +39,19 @@
     --minimap-element-color: var(--color-gray-70);
   }
 }
+
+
+/* OneBoard minimap contrast: ensure content and viewport remain visible. */
+.oneboard-app .excalidraw .minimap {
+  --minimap-element-color: #666666;
+  --minimap-viewport-color: #cc0000;
+  border: 1px solid var(--color-border-outline-variant);
+  background: var(--island-bg-color);
+}
+
+.oneboard-app .excalidraw.theme--dark .minimap {
+  --minimap-element-color: #c7c7c7;
+  --minimap-viewport-color: #ff0033;
+  border-color: #3f3f3f;
+  background: #212121;
+}
