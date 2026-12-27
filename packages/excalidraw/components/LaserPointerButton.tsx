@@ -1,24 +1,24 @@
 import clsx from "clsx";
 
 import { IconButton } from "./IconButton";
-import { laserPointerToolIcon } from "./icons";
+import { drawShapeToolIcon } from "./icons";
 
-type LaserPointerButtonProps = {
+type DrawToShapeButtonProps = {
   title?: string;
   checked: boolean;
   onChange?(): void;
   isMobile?: boolean;
 };
 
-export const LaserPointerButton = (props: LaserPointerButtonProps) => {
+export const DrawToShapeButton = (props: DrawToShapeButtonProps) => {
   return (
     <IconButton
-      className={clsx("ToolIcon__LaserPointer", {
+      className={clsx("ToolIcon__DrawToShape", {
         "is-mobile": props.isMobile,
       })}
       type="toggle"
       size="small"
-      icon={laserPointerToolIcon}
+      icon={drawShapeToolIcon}
       checked={props.checked}
       title={`${props.title}`}
       aria-label={`${props.title}`}
