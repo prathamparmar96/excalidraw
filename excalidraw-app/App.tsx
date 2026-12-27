@@ -532,7 +532,7 @@ const ExcalidrawWrapper = () => {
     try {
       await saveActiveBoard();
       const name = "Untitled board";
-      const newAppState = { ...getDefaultAppState(), name };
+      const newAppState = { ...getDefaultAppState(), name, theme: editorTheme };
       const blankScene = serializeAsJSON([], newAppState, {}, "local");
 
       isSwitchingProjectRef.current = true;
@@ -556,7 +556,7 @@ const ExcalidrawWrapper = () => {
       isSwitchingProjectRef.current = false;
       setErrorMessage(error?.message || "Could not create a new board.");
     }
-  }, [excalidrawAPI, refreshProjects, saveActiveBoard]);
+  }, [excalidrawAPI, editorTheme, refreshProjects, saveActiveBoard]);
 
   const handleOpenBoard = useCallback(
     async (id: string) => {
@@ -1033,7 +1033,7 @@ const ExcalidrawWrapper = () => {
     }
 
     initializeScene({ collabAPI, excalidrawAPI }).then(async (data) => {
-      initialSceneWasExternalRef.current = data.isExternalScene;
+      initialSceneWasExternalRef.current = data.isExternalScene && !!data.scene;
       loadImages(data, /* isInitialLoad */ true);
       initialStatePromiseRef.current.promise.resolve(data.scene);
     });
@@ -1449,7 +1449,15 @@ const ExcalidrawWrapper = () => {
           isCollabEnabled={isCollabAvailable}
           theme={appTheme}
           refresh={() => forceRefresh((prev) => !prev)}
-          onOpenBoards={() => setIsBoardManagerOpen(true)}
+          onOpenBoards={async () => {
+            try {
+              await saveActiveBoard();
+              await refreshProjects();
+              setIsBoardManagerOpen(true);
+            } catch (error: any) {
+              setErrorMessage(error?.message || "Could not open your boards.");
+            }
+          }}
           projectCount={projects.length}
           onChooseAutosaveFolder={async () => {
             try {
