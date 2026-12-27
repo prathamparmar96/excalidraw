@@ -387,6 +387,172 @@ const ExcalidrawWrapper = () => {
 
   const debugCanvasRef = useRef<HTMLCanvasElement>(null);
 
+  // OneBoard toolbar controls: drag from the grip and hide/show on demand.
+  useEffect(() => {
+    let activeToolbar: HTMLElement | null = null;
+    let showButton: HTMLButtonElement | null = null;
+    let observer: MutationObserver | null = null;
+    let pointerMove: ((event: PointerEvent) => void) | null = null;
+    let pointerUp: (() => void) | null = null;
+
+    const attachToolbarControls = () => {
+      const toolbar = document.querySelector<HTMLElement>(
+        ".oneboard-app .App-toolbar",
+      );
+      if (!toolbar || toolbar.dataset.oneboardControls === "ready") {
+        return;
+      }
+      toolbar.dataset.oneboardControls = "ready";
+      activeToolbar = toolbar;
+
+      const originalRect = toolbar.getBoundingClientRect();
+      let isFloating = false;
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
+
+      const styleButton = (button: HTMLButtonElement) => {
+        Object.assign(button.style, {
+          position: "absolute",
+          zIndex: "20",
+          width: "28px",
+          height: "28px",
+          padding: "0",
+          border: "1px solid var(--color-border-outline-variant, #777)",
+          borderRadius: "8px",
+          background: "var(--color-surface-high, #fff)",
+          color: "var(--color-on-surface, currentColor)",
+          cursor: "pointer",
+          display: "grid",
+          placeItems: "center",
+          fontSize: "16px",
+          lineHeight: "1",
+          boxShadow: "0 2px 0 rgba(0,0,0,.22)",
+        });
+      };
+
+      const dragHandle = document.createElement("button");
+      dragHandle.type = "button";
+      dragHandle.className = "oneboard-toolbar-drag-handle";
+      dragHandle.title = "Drag to move toolbar";
+      dragHandle.setAttribute("aria-label", "Move toolbar");
+      dragHandle.textContent = "⠿";
+      styleButton(dragHandle);
+      Object.assign(dragHandle.style, {
+        left: "-34px",
+        top: "4px",
+        cursor: "grab",
+        touchAction: "none",
+      });
+
+      const hideButton = document.createElement("button");
+      hideButton.type = "button";
+      hideButton.className = "oneboard-toolbar-hide";
+      hideButton.title = "Hide toolbar";
+      hideButton.setAttribute("aria-label", "Hide toolbar");
+      hideButton.textContent = "×";
+      styleButton(hideButton);
+      Object.assign(hideButton.style, {
+        right: "-34px",
+        top: "4px",
+      });
+
+      toolbar.style.position = "relative";
+      toolbar.append(dragHandle, hideButton);
+
+      const ensureShowButton = () => {
+        if (showButton) return;
+        showButton = document.createElement("button");
+        showButton.type = "button";
+        showButton.className = "oneboard-toolbar-show";
+        showButton.textContent = "Show toolbar";
+        showButton.setAttribute("aria-label", "Show toolbar");
+        Object.assign(showButton.style, {
+          position: "fixed",
+          zIndex: "1000",
+          left: `${Math.max(8, originalRect.left)}px`,
+          top: `${Math.max(8, originalRect.top)}px`,
+          padding: "8px 12px",
+          border: "1px solid var(--color-border-outline-variant, #777)",
+          borderRadius: "10px",
+          background: "var(--color-surface-high, #fff)",
+          color: "var(--color-on-surface, #222)",
+          cursor: "pointer",
+          boxShadow: "0 3px 0 rgba(0,0,0,.22)",
+          font: "600 13px var(--ui-font, sans-serif)",
+        });
+        showButton.addEventListener("click", () => {
+          toolbar.style.display = "";
+          showButton?.remove();
+          showButton = null;
+        });
+        document.body.appendChild(showButton);
+      };
+
+      hideButton.addEventListener("click", () => {
+        toolbar.style.display = "none";
+        ensureShowButton();
+      });
+
+      dragHandle.addEventListener("pointerdown", (event: PointerEvent) => {
+        event.preventDefault();
+        const rect = toolbar.getBoundingClientRect();
+        if (!isFloating) {
+          toolbar.style.position = "fixed";
+          toolbar.style.left = `${rect.left}px`;
+          toolbar.style.top = `${rect.top}px`;
+          toolbar.style.right = "auto";
+          toolbar.style.bottom = "auto";
+          toolbar.style.margin = "0";
+          toolbar.style.transform = "none";
+          isFloating = true;
+        }
+        dragOffsetX = event.clientX - rect.left;
+        dragOffsetY = event.clientY - rect.top;
+        dragHandle.setPointerCapture(event.pointerId);
+        dragHandle.style.cursor = "grabbing";
+        pointerMove = (moveEvent: PointerEvent) => {
+          const maxLeft = window.innerWidth - toolbar!.offsetWidth - 8;
+          const maxTop = window.innerHeight - toolbar!.offsetHeight - 8;
+          toolbar!.style.left = `${Math.max(8, Math.min(maxLeft, moveEvent.clientX - dragOffsetX))}px`;
+          toolbar!.style.top = `${Math.max(8, Math.min(maxTop, moveEvent.clientY - dragOffsetY))}px`;
+        };
+        pointerUp = () => {
+          dragHandle.style.cursor = "grab";
+          if (pointerMove) window.removeEventListener("pointermove", pointerMove);
+          if (pointerUp) window.removeEventListener("pointerup", pointerUp);
+          pointerMove = null;
+          pointerUp = null;
+        };
+        window.addEventListener("pointermove", pointerMove);
+        window.addEventListener("pointerup", pointerUp, { once: true });
+      });
+    };
+
+    attachToolbarControls();
+    observer = new MutationObserver(attachToolbarControls);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer?.disconnect();
+      if (pointerMove) window.removeEventListener("pointermove", pointerMove);
+      if (pointerUp) window.removeEventListener("pointerup", pointerUp);
+      showButton?.remove();
+      if (activeToolbar) {
+        delete activeToolbar.dataset.oneboardControls;
+        activeToolbar.querySelector(".oneboard-toolbar-drag-handle")?.remove();
+        activeToolbar.querySelector(".oneboard-toolbar-hide")?.remove();
+        activeToolbar.style.position = "";
+        activeToolbar.style.left = "";
+        activeToolbar.style.top = "";
+        activeToolbar.style.right = "";
+        activeToolbar.style.bottom = "";
+        activeToolbar.style.margin = "";
+        activeToolbar.style.transform = "";
+        activeToolbar.style.display = "";
+      }
+    };
+  }, []);
+
   useEffect(() => {
     trackEvent("load", "frame", getFrame());
     // Delayed so that the app has a time to load the latest SW
