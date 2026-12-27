@@ -216,7 +216,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       Sitemap({
-        hostname: "https://excalidraw.com",
+        hostname: envVars.VITE_APP_SITE_URL || `http://localhost:${envVars.VITE_APP_PORT || 3000}`,
         outDir: "build",
         exclude: ["/404"],
         changefreq: "monthly",
