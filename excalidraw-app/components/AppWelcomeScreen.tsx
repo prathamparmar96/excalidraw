@@ -52,7 +52,13 @@ export const AppWelcomeScreen: React.FC<{
       <WelcomeScreen.Hints.ToolbarHint />
       <WelcomeScreen.Hints.HelpHint />
       <WelcomeScreen.Center>
-        <WelcomeScreen.Center.Logo />
+        <WelcomeScreen.Center.Logo>
+          <img
+            src="/oneboard-logo.svg"
+            alt="OneBoard"
+            style={{ display: "block", width: "clamp(12rem, 24vw, 18rem)", height: "auto" }}
+          />
+        </WelcomeScreen.Center.Logo>
         <WelcomeScreen.Center.Heading>
           {headingContent}
         </WelcomeScreen.Center.Heading>
