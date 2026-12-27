@@ -1197,7 +1197,9 @@ const ExcalidrawWrapper = () => {
     if (activeProjectIdRef.current && !isSwitchingProjectRef.current) {
       queueOneBoardProjectSave(
         activeProjectIdRef.current,
-        serializeAsJSON(elements, appState, files, "local"),
+        elements,
+        appState,
+        files,
       );
     }
     if (collabAPI?.isCollaborating()) {
