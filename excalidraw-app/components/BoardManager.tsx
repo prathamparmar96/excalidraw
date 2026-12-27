@@ -8,6 +8,7 @@ export type BoardManagerProps = {
   open: boolean;
   projects: OneBoardProjectSummary[];
   activeProjectId: string | null;
+  isDark: boolean;
   onClose: () => void;
   onCreate: () => void;
   onOpen: (id: string) => void;
@@ -31,6 +32,7 @@ export const BoardManager = ({
   open,
   projects,
   activeProjectId,
+  isDark,
   onClose,
   onCreate,
   onOpen,
@@ -70,7 +72,7 @@ export const BoardManager = ({
       }}
     >
       <section
-        className="oneboard-projects-dialog"
+        className={`oneboard-projects-dialog ${isDark ? "is-dark" : "is-light"}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="oneboard-projects-title"
