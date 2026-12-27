@@ -156,3 +156,124 @@
     --plus-banner-subtitle: #8f8cc4;
   }
 }
+
+/* OneBoard brand layer.
+   Kept in the app shell so the reusable Excalidraw package retains its defaults. */
+.oneboard-app {
+  .excalidraw {
+    --color-primary: #58CC02;
+    --color-primary-darker: #58A700;
+    --color-primary-darkest: #356c00;
+    --color-primary-light: #eafad7;
+    --color-primary-light-darker: #d9f2bc;
+    --color-primary-hover: #89E219;
+    --color-brand-hover: #89E219;
+    --color-brand-active: #58A700;
+    --color-selection: #58CC02;
+    --color-promo: #58A700;
+    --color-logo-icon: #58CC02;
+    --color-logo-text: #4B4B4B;
+    --color-on-primary-container: #25430b;
+    --color-surface-primary-container: #e7f8d6;
+    --color-surface-high: #eef7e7;
+    --color-surface-mid: #f5f9f1;
+    --color-surface-low: #eaf3e3;
+    --color-border-outline-variant: #d1e3c2;
+    --focus-highlight-color: #1CB0F6;
+    --color-slider-track: #d6edbd;
+    --color-slider-thumb: #58A700;
+    --button-active-border: #58A700;
+
+    &.theme--dark {
+      --color-primary: #89E219;
+      --color-primary-darker: #58CC02;
+      --color-primary-darkest: #58A700;
+      --color-primary-light: #344b23;
+      --color-primary-light-darker: #405d2b;
+      --color-primary-hover: #a1ec4c;
+      --color-brand-hover: #a1ec4c;
+      --color-brand-active: #58CC02;
+      --color-selection: #89E219;
+      --color-promo: #89E219;
+      --color-logo-icon: #89E219;
+      --color-logo-text: #f2f6ef;
+      --color-on-primary-container: #e6ffd1;
+      --color-surface-primary-container: #344b23;
+      --color-surface-high: #333a2f;
+      --color-surface-mid: #292f26;
+      --color-surface-low: #22281f;
+      --color-border-outline-variant: #4a5b3f;
+      --focus-highlight-color: #1CB0F6;
+      --color-slider-track: #405832;
+      --color-slider-thumb: #89E219;
+      --button-active-border: #89E219;
+    }
+
+    /* Shared tactile feedback for the entire editor UI. */
+    button:not(:disabled):not(.ToolIcon_type_toggle):not(.ToolIcon_type_button) {
+      transition:
+        transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 110ms ease,
+        background-color 110ms ease,
+        border-color 110ms ease;
+      box-shadow: 0 2px 0 rgba(75, 75, 75, 0.18);
+    }
+
+    button:not(:disabled):not(.ToolIcon_type_toggle):not(.ToolIcon_type_button):active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .ToolIcon__icon {
+      transition:
+        transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 110ms ease,
+        background-color 110ms ease;
+    }
+
+    .ToolIcon_type_button:not(:disabled) .ToolIcon__icon,
+    .ToolIcon_type_toggle:not(:disabled) .ToolIcon__icon {
+      box-shadow: 0 2px 0 rgba(75, 75, 75, 0.2);
+    }
+
+    .ToolIcon_type_button:active .ToolIcon__icon,
+    .ToolIcon_type_toggle:active .ToolIcon__icon {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .ToolIcon_type_toggle.ToolIcon--checked .ToolIcon__icon {
+      box-shadow: 0 2px 0 #58A700;
+    }
+
+    .ExcButton--color-primary.ExcButton--variant-filled {
+      --text-color: #202b19;
+      --back-color: #58CC02;
+      --border-color: #58A700;
+      box-shadow: 0 3px 0 #58A700;
+    }
+
+    .ExcButton--color-primary.ExcButton--variant-filled:hover {
+      --text-color: #202b19;
+      --back-color: #89E219;
+    }
+
+    .ExcButton--color-primary.ExcButton--variant-filled:active {
+      --text-color: #202b19;
+      --back-color: #58CC02;
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    :focus-visible {
+      outline-color: #1CB0F6;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oneboard-app .excalidraw button,
+  .oneboard-app .excalidraw .ToolIcon__icon {
+    transition: none !important;
+  }
+}
