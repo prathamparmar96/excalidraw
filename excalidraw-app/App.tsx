@@ -622,6 +622,18 @@ const ExcalidrawWrapper = () => {
     [activateBoard, saveActiveBoard],
   );
 
+  // Persist the final scene when a live collaboration session ends.
+  useEffect(() => {
+    if (isCollaborating || !activeProjectIdRef.current) return;
+    const id = activeProjectIdRef.current;
+    const snapshot = getCurrentBoardSnapshot();
+    if (snapshot) {
+      void flushOneBoardProjectSave(id, snapshot).catch((error) => {
+        console.error("Could not save the board after collaboration.", error);
+      });
+    }
+  }, [isCollaborating, getCurrentBoardSnapshot]);
+
 
   // OneBoard toolbar controls: drag, hide/show, and remember user preferences.
   useEffect(() => {
