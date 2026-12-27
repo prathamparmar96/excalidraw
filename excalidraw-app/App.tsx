@@ -395,6 +395,7 @@ const ExcalidrawWrapper = () => {
   const initialStatePromiseRef = useRef<{
     promise: ResolvablePromise<ExcalidrawInitialDataState | null>;
   }>({ promise: null! });
+  const initialSceneWasExternalRef = useRef(false);
   if (!initialStatePromiseRef.current.promise) {
     initialStatePromiseRef.current.promise =
       resolvablePromise<ExcalidrawInitialDataState | null>();
@@ -473,7 +474,7 @@ const ExcalidrawWrapper = () => {
   );
 
   useEffect(() => {
-    if (!excalidrawAPI || projectsInitializedRef.current) return;
+    if (!excalidrawAPI || projectsInitializedRef.current || isCollaborating) return;
     let cancelled = false;
 
     const initializeProjects = async () => {
@@ -483,7 +484,7 @@ const ExcalidrawWrapper = () => {
         let storedProjects = await listOneBoardProjects();
         if (cancelled) return;
 
-        if (storedProjects.length === 0) {
+        if (storedProjects.length === 0 || initialSceneWasExternalRef.current) {
           const currentScene = serializeAsJSON(
             excalidrawAPI.getSceneElementsIncludingDeleted(),
             excalidrawAPI.getAppState(),
@@ -491,7 +492,8 @@ const ExcalidrawWrapper = () => {
             "local",
           );
           const initialName =
-            excalidrawAPI.getAppState().name?.trim() || "My first board";
+            excalidrawAPI.getAppState().name?.trim() ||
+            (initialSceneWasExternalRef.current ? "Imported board" : "My first board");
           const created = await createOneBoardProject(initialName, currentScene);
           await setActiveOneBoardProjectId(created.id);
           activeProjectIdRef.current = created.id;
@@ -523,7 +525,7 @@ const ExcalidrawWrapper = () => {
       cancelled = true;
       unsubscribe();
     };
-  }, [excalidrawAPI, activateBoard]);
+  }, [excalidrawAPI, activateBoard, isCollaborating]);
 
   const handleCreateBoard = useCallback(async () => {
     if (!excalidrawAPI) return;
@@ -1031,6 +1033,7 @@ const ExcalidrawWrapper = () => {
     }
 
     initializeScene({ collabAPI, excalidrawAPI }).then(async (data) => {
+      initialSceneWasExternalRef.current = data.isExternalScene;
       loadImages(data, /* isInitialLoad */ true);
       initialStatePromiseRef.current.promise.resolve(data.scene);
     });
@@ -1193,7 +1196,11 @@ const ExcalidrawWrapper = () => {
     files: BinaryFiles,
   ) => {
     autosaveOneBoardProject(elements, appState, files);
-    if (activeProjectIdRef.current && !isSwitchingProjectRef.current) {
+    if (
+      activeProjectIdRef.current &&
+      !isSwitchingProjectRef.current &&
+      !isCollaborating
+    ) {
       queueOneBoardProjectSave(
         activeProjectIdRef.current,
         elements,
