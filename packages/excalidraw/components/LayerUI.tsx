@@ -18,7 +18,6 @@ import { ShapeCache } from "@excalidraw/element";
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import {
-  actionShortcuts,
   actionToggleMinimap,
   actionToggleStats,
 } from "../actions";
@@ -67,7 +66,6 @@ import { Stats } from "./Stats";
 import ElementLinkDialog from "./ElementLinkDialog";
 import { ErrorDialog } from "./ErrorDialog";
 import { EyeDropper, activeEyeDropperAtom } from "./EyeDropper";
-import { HelpButton } from "./HelpButton";
 import { FloatingStatusStack } from "./regions/FloatingStatusStack";
 import { RegionCluster } from "./regions/RegionItems";
 import { HelpDialog } from "./HelpDialog";
@@ -548,19 +546,6 @@ const LayerUI = ({
                         ),
                       ]
                     : []),
-                  ...(!appState.viewModeEnabled &&
-                  appState.openDialog?.name !== "elementLinkSelector" &&
-                  // hide button when sidebar docked
-                  (!isSidebarDocked ||
-                    appState.openSidebar?.name !== DEFAULT_SIDEBAR.name)
-                    ? [
-                        editorItem(
-                          "sidebar-trigger",
-                          100,
-                          <tunnels.DefaultSidebarTriggerTunnel.Out />,
-                        ),
-                      ]
-                    : []),
                 ]}
               />
             </div>
@@ -655,28 +640,7 @@ const LayerUI = ({
               area="bottom-right"
               budget="band"
               className="exc-region-row"
-              editorItems={
-                defaultUIEnabled || renderWelcomeScreen
-                  ? [
-                      editorItem(
-                        "help",
-                        100,
-                        <div style={{ position: "relative" }}>
-                          {renderWelcomeScreen && (
-                            <tunnels.WelcomeScreenHelpHintTunnel.Out />
-                          )}
-                          {defaultUIEnabled && (
-                            <HelpButton
-                              onClick={() =>
-                                actionManager.executeAction(actionShortcuts)
-                              }
-                            />
-                          )}
-                        </div>,
-                      ),
-                    ]
-                  : []
-              }
+              editorItems={[]}
             />
           </div>
         </footer>
