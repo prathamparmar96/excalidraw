@@ -385,8 +385,10 @@ const ExcalidrawWrapper = () => {
 
   const debugCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  // OneBoard toolbar controls: drag from the grip and hide/show on demand.
+  // OneBoard toolbar controls: drag, hide/show, and remember user preferences.
   useEffect(() => {
+    const POSITION_KEY = "oneboard-toolbar-position";
+    const HIDDEN_KEY = "oneboard-toolbar-hidden";
     let activeToolbar: HTMLElement | null = null;
     let showButton: HTMLButtonElement | null = null;
     let observer: MutationObserver | null = null;
@@ -400,13 +402,65 @@ const ExcalidrawWrapper = () => {
       if (!toolbar || toolbar.dataset.oneboardControls === "ready") {
         return;
       }
+
       toolbar.dataset.oneboardControls = "ready";
       activeToolbar = toolbar;
 
       const originalRect = toolbar.getBoundingClientRect();
       let isFloating = false;
+      let currentPosition = {
+        left: originalRect.left,
+        top: originalRect.top,
+      };
       let dragOffsetX = 0;
       let dragOffsetY = 0;
+
+      const clampPosition = (left: number, top: number) => ({
+        left: Math.max(8, Math.min(window.innerWidth - toolbar.offsetWidth - 8, left)),
+        top: Math.max(8, Math.min(window.innerHeight - toolbar.offsetHeight - 8, top)),
+      });
+
+      const applyFloatingPosition = (left: number, top: number) => {
+        currentPosition = clampPosition(left, top);
+        Object.assign(toolbar.style, {
+          position: "fixed",
+          left: `${currentPosition.left}px`,
+          top: `${currentPosition.top}px`,
+          right: "auto",
+          bottom: "auto",
+          margin: "0",
+          transform: "none",
+        });
+        isFloating = true;
+      };
+
+      const savePosition = () => {
+        try {
+          localStorage.setItem(POSITION_KEY, JSON.stringify(currentPosition));
+        } catch (error) {
+          console.warn("OneBoard could not remember the toolbar position.", error);
+        }
+      };
+
+      try {
+        const storedPosition = localStorage.getItem(POSITION_KEY);
+        if (storedPosition) {
+          const parsed = JSON.parse(storedPosition) as {
+            left?: number;
+            top?: number;
+          };
+          if (
+            typeof parsed.left === "number" &&
+            Number.isFinite(parsed.left) &&
+            typeof parsed.top === "number" &&
+            Number.isFinite(parsed.top)
+          ) {
+            applyFloatingPosition(parsed.left, parsed.top);
+          }
+        }
+      } catch (error) {
+        console.warn("OneBoard could not restore the toolbar position.", error);
+      }
 
       const styleButton = (button: HTMLButtonElement) => {
         Object.assign(button.style, {
@@ -454,7 +508,9 @@ const ExcalidrawWrapper = () => {
         top: "4px",
       });
 
-      toolbar.style.position = "relative";
+      if (!isFloating) {
+        toolbar.style.position = "relative";
+      }
       toolbar.append(dragHandle, hideButton);
 
       const ensureShowButton = () => {
@@ -464,11 +520,12 @@ const ExcalidrawWrapper = () => {
         showButton.className = "oneboard-toolbar-show";
         showButton.textContent = "Show toolbar";
         showButton.setAttribute("aria-label", "Show toolbar");
+        const showPosition = clampPosition(currentPosition.left, currentPosition.top);
         Object.assign(showButton.style, {
           position: "fixed",
           zIndex: "1000",
-          left: `${Math.max(8, originalRect.left)}px`,
-          top: `${Math.max(8, originalRect.top)}px`,
+          left: `${showPosition.left}px`,
+          top: `${showPosition.top}px`,
           padding: "8px 12px",
           border: "1px solid var(--color-border-outline-variant, #777)",
           borderRadius: "10px",
@@ -480,6 +537,11 @@ const ExcalidrawWrapper = () => {
         });
         showButton.addEventListener("click", () => {
           toolbar.style.display = "";
+          try {
+            localStorage.removeItem(HIDDEN_KEY);
+          } catch (error) {
+            console.warn("OneBoard could not remember the toolbar visibility.", error);
+          }
           showButton?.remove();
           showButton = null;
         });
@@ -487,7 +549,13 @@ const ExcalidrawWrapper = () => {
       };
 
       hideButton.addEventListener("click", () => {
+        savePosition();
         toolbar.style.display = "none";
+        try {
+          localStorage.setItem(HIDDEN_KEY, "true");
+        } catch (error) {
+          console.warn("OneBoard could not remember the toolbar visibility.", error);
+        }
         ensureShowButton();
       });
 
@@ -495,35 +563,43 @@ const ExcalidrawWrapper = () => {
         event.preventDefault();
         const rect = toolbar.getBoundingClientRect();
         if (!isFloating) {
-          toolbar.style.position = "fixed";
-          toolbar.style.left = `${rect.left}px`;
-          toolbar.style.top = `${rect.top}px`;
-          toolbar.style.right = "auto";
-          toolbar.style.bottom = "auto";
-          toolbar.style.margin = "0";
-          toolbar.style.transform = "none";
-          isFloating = true;
+          applyFloatingPosition(rect.left, rect.top);
         }
         dragOffsetX = event.clientX - rect.left;
         dragOffsetY = event.clientY - rect.top;
         dragHandle.setPointerCapture(event.pointerId);
         dragHandle.style.cursor = "grabbing";
+
         pointerMove = (moveEvent: PointerEvent) => {
-          const maxLeft = window.innerWidth - toolbar!.offsetWidth - 8;
-          const maxTop = window.innerHeight - toolbar!.offsetHeight - 8;
-          toolbar!.style.left = `${Math.max(8, Math.min(maxLeft, moveEvent.clientX - dragOffsetX))}px`;
-          toolbar!.style.top = `${Math.max(8, Math.min(maxTop, moveEvent.clientY - dragOffsetY))}px`;
+          applyFloatingPosition(
+            moveEvent.clientX - dragOffsetX,
+            moveEvent.clientY - dragOffsetY,
+          );
         };
         pointerUp = () => {
           dragHandle.style.cursor = "grab";
+          savePosition();
           if (pointerMove) window.removeEventListener("pointermove", pointerMove);
-          if (pointerUp) window.removeEventListener("pointerup", pointerUp);
+          if (pointerUp) {
+            window.removeEventListener("pointerup", pointerUp);
+            window.removeEventListener("pointercancel", pointerUp);
+          }
           pointerMove = null;
           pointerUp = null;
         };
         window.addEventListener("pointermove", pointerMove);
         window.addEventListener("pointerup", pointerUp, { once: true });
+        window.addEventListener("pointercancel", pointerUp, { once: true });
       });
+
+      try {
+        if (localStorage.getItem(HIDDEN_KEY) === "true") {
+          toolbar.style.display = "none";
+          ensureShowButton();
+        }
+      } catch (error) {
+        console.warn("OneBoard could not restore the toolbar visibility.", error);
+      }
     };
 
     attachToolbarControls();
@@ -533,7 +609,10 @@ const ExcalidrawWrapper = () => {
     return () => {
       observer?.disconnect();
       if (pointerMove) window.removeEventListener("pointermove", pointerMove);
-      if (pointerUp) window.removeEventListener("pointerup", pointerUp);
+      if (pointerUp) {
+        window.removeEventListener("pointerup", pointerUp);
+        window.removeEventListener("pointercancel", pointerUp);
+      }
       showButton?.remove();
       if (activeToolbar) {
         delete activeToolbar.dataset.oneboardControls;
