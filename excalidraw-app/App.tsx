@@ -482,11 +482,20 @@ const ExcalidrawWrapper = () => {
     let cancelled = false;
 
     const initializeProjects = async () => {
-      if (cancelled || excalidrawAPI.isDestroyed) return;
+      if (
+        cancelled ||
+        excalidrawAPI.isDestroyed ||
+        isCollaboratingRef.current
+      ) {
+        return;
+      }
       projectsInitializedRef.current = true;
       try {
         let storedProjects = await listOneBoardProjects();
-        if (cancelled) return;
+        if (cancelled || isCollaboratingRef.current) {
+          projectsInitializedRef.current = false;
+          return;
+        }
 
         if (storedProjects.length === 0 || initialSceneWasExternalRef.current) {
           const currentScene = serializeAsJSON(
@@ -499,6 +508,10 @@ const ExcalidrawWrapper = () => {
             excalidrawAPI.getAppState().name?.trim() ||
             (initialSceneWasExternalRef.current ? "Imported board" : "My first board");
           const created = await createOneBoardProject(initialName, currentScene);
+          if (cancelled || isCollaboratingRef.current) {
+            projectsInitializedRef.current = false;
+            return;
+          }
           await setActiveOneBoardProjectId(created.id);
           activeProjectIdRef.current = created.id;
           setActiveProjectId(created.id);
@@ -506,6 +519,10 @@ const ExcalidrawWrapper = () => {
           setProjects(storedProjects);
         } else {
           const savedActiveId = await getActiveOneBoardProjectId();
+          if (cancelled || isCollaboratingRef.current) {
+            projectsInitializedRef.current = false;
+            return;
+          }
           const firstProject =
             storedProjects.find((project) => project.id === savedActiveId) ||
             storedProjects[0];
