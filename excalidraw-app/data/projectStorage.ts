@@ -378,6 +378,79 @@ export const duplicateOneBoardProject = async (id: string) => {
   return createOneBoardProject(`${original.name} copy`, original.scene);
 };
 
+
+
+// Portable project files contain the complete serialized scene and embedded files.
+// They can be moved to another device and imported without a cloud account.
+const ONEBOARD_FILE_FORMAT = "oneboard-project";
+const ONEBOARD_FILE_VERSION = 1;
+
+export const exportOneBoardProjectFile = async (id: string) => {
+  const project = await getOneBoardProject(id);
+  if (!project) throw new Error("This board no longer exists.");
+  const payload = {
+    format: ONEBOARD_FILE_FORMAT,
+    version: ONEBOARD_FILE_VERSION,
+    name: project.name,
+    exportedAt: new Date().toISOString(),
+    scene: project.scene,
+  };
+  return {
+    fileName: getProjectFileName(project.id, project.name),
+    blob: new Blob([JSON.stringify(payload)], {
+      type: "application/vnd.oneboard.project+json",
+    }),
+  };
+};
+
+export const importOneBoardProjectFile = async (file: File) => {
+  if (!file.name.toLowerCase().endsWith(".oneboard")) {
+    throw new Error("Choose a OneBoard project file (.oneboard).");
+  }
+  const text = await file.text();
+  let payload: any;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    throw new Error("This file is not valid OneBoard project data.");
+  }
+  if (
+    payload?.format !== ONEBOARD_FILE_FORMAT ||
+    payload?.version !== ONEBOARD_FILE_VERSION ||
+    typeof payload?.scene !== "string" ||
+    typeof payload?.name !== "string"
+  ) {
+    throw new Error("This OneBoard file is unsupported or damaged.");
+  }
+  let scene: any;
+  try {
+    scene = JSON.parse(payload.scene);
+  } catch {
+    throw new Error("The project scene inside this file is damaged.");
+  }
+  if (
+    !scene ||
+    !Array.isArray(scene.elements) ||
+    typeof scene.appState !== "object" ||
+    !scene.appState
+  ) {
+    throw new Error("This file does not contain a valid OneBoard canvas.");
+  }
+  const name = payload.name.trim().slice(0, 80) || "Imported board";
+  return createOneBoardProject(name, payload.scene);
+};
+
+export const saveOneBoardProjectToAutosaveFolder = async (id: string) => {
+  const folder = await getFolder();
+  if (!folder) {
+    throw new Error("Choose an autosave folder first from the OneBoard menu.");
+  }
+  const project = await getOneBoardProject(id);
+  if (!project) throw new Error("This board no longer exists.");
+  await writeProjectToFolder(folder, project.id, project.name, project.scene);
+  return folder.name || "selected folder";
+};
+
 export const deleteOneBoardProject = async (id: string) => {
   const projects = await listOneBoardProjects();
   if (projects.length <= 1) {
