@@ -76,7 +76,7 @@ import { ImageExportDialog } from "./ImageExportDialog";
 import { PngExportProvider } from "./PngExportButton";
 import { Island } from "./Island";
 import { JSONExportDialog } from "./JSONExportDialog";
-import { LaserPointerButton } from "./LaserPointerButton";
+import { DrawToShapeButton } from "./LaserPointerButton";
 import { Toast } from "./Toast";
 import { Toolbar } from "./Toolbar";
 import {
@@ -499,13 +499,13 @@ const LayerUI = ({
                                 height: "fit-content",
                               }}
                             >
-                              <LaserPointerButton
-                                title={t("toolBar.laser")}
+                              <DrawToShapeButton
+                                title={t("toolBar.autoshape")}
                                 checked={
-                                  appState.activeTool.type === TOOL_TYPE.laser
+                                  appState.activeTool.type === TOOL_TYPE.autoshape
                                 }
                                 onChange={() =>
-                                  app.setActiveTool({ type: TOOL_TYPE.laser })
+                                  app.setActiveTool({ type: TOOL_TYPE.autoshape })
                                 }
                                 isMobile
                               />
