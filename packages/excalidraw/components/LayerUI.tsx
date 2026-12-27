@@ -4,7 +4,6 @@ import React from "react";
 import {
   CLASSES,
   DEFAULT_SIDEBAR,
-  TOOL_TYPE,
   arrayToMap,
   capitalizeString,
   isShallowEqual,
@@ -76,7 +75,6 @@ import { ImageExportDialog } from "./ImageExportDialog";
 import { PngExportProvider } from "./PngExportButton";
 import { Island } from "./Island";
 import { JSONExportDialog } from "./JSONExportDialog";
-import { DrawToShapeButton } from "./LaserPointerButton";
 import { Toast } from "./Toast";
 import { Toolbar } from "./Toolbar";
 import {
@@ -491,26 +489,6 @@ const LayerUI = ({
                             heading={heading}
                             foldedCount={toolbarFoldedCount}
                           />
-                          {isCollaborating && (
-                            <Island
-                              style={{
-                                marginLeft: spacing.collabMarginLeft,
-                                alignSelf: "center",
-                                height: "fit-content",
-                              }}
-                            >
-                              <DrawToShapeButton
-                                title={t("toolBar.autoshape")}
-                                checked={
-                                  appState.activeTool.type === TOOL_TYPE.autoshape
-                                }
-                                onChange={() =>
-                                  app.setActiveTool({ type: TOOL_TYPE.autoshape })
-                                }
-                                isMobile
-                              />
-                            </Island>
-                          )}
                         </Stack.Row>
                       </Stack.Col>
                     </div>
