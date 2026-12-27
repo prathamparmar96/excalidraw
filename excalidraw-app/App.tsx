@@ -109,6 +109,9 @@ import { updateStaleImageStatuses } from "./data/FileManager";
 import {
   autosaveOneBoardProject,
   chooseOneBoardAutosaveFolder,
+  exportOneBoardProjectFile,
+  importOneBoardProjectFile,
+  saveOneBoardProjectToAutosaveFolder,
   createOneBoardProject,
   deleteOneBoardProject,
   duplicateOneBoardProject,
@@ -638,6 +641,34 @@ const ExcalidrawWrapper = () => {
     },
     [refreshProjects, saveActiveBoard],
   );
+
+  const handleExportBoard = useCallback(async (id: string) => {
+    try {
+      if (id === activeProjectIdRef.current) await saveActiveBoard();
+      const { blob, fileName } = await exportOneBoardProjectFile(id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error: any) {
+      setErrorMessage(error?.message || "Could not export this board.");
+    }
+  }, [saveActiveBoard]);
+
+  const handleImportBoard = useCallback(async (file: File) => {
+    try {
+      const imported = await importOneBoardProjectFile(file);
+      await refreshProjects();
+      await activateBoard(imported.id);
+      setIsBoardManagerOpen(false);
+    } catch (error: any) {
+      setErrorMessage(error?.message || "Could not import this OneBoard file.");
+    }
+  }, [activateBoard, refreshProjects]);
 
   const handleDeleteBoard = useCallback(
     async (id: string) => {
@@ -1243,12 +1274,18 @@ const ExcalidrawWrapper = () => {
     appState: AppState,
     files: BinaryFiles,
   ) => {
-    autosaveOneBoardProject(elements, appState, files);
     if (
       activeProjectIdRef.current &&
       !isSwitchingProjectRef.current &&
       !isCollaborating
     ) {
+      autosaveOneBoardProject(
+        activeProjectIdRef.current,
+        appState.name?.trim() || "Untitled board",
+        elements,
+        appState,
+        files,
+      );
       queueOneBoardProjectSave(
         activeProjectIdRef.current,
         elements,
@@ -1510,9 +1547,13 @@ const ExcalidrawWrapper = () => {
           onChooseAutosaveFolder={async () => {
             try {
               await chooseOneBoardAutosaveFolder();
-              setErrorMessage("Autosave folder selected. OneBoard will save the current project there automatically.");
+              if (activeProjectIdRef.current) {
+                await saveActiveBoard();
+                await saveOneBoardProjectToAutosaveFolder(activeProjectIdRef.current);
+              }
+              setErrorMessage("Autosave folder selected. Each board will now get its own .oneboard file in that folder.");
             } catch (error: any) {
-              setErrorMessage(error?.message || "Could not select the autosave folder.");
+              setErrorMessage(error?.message || "Could not select or write to the autosave folder.");
             }
           }}
         />
@@ -1697,6 +1738,8 @@ const ExcalidrawWrapper = () => {
         onRename={handleRenameBoard}
         onDuplicate={handleDuplicateBoard}
         onDelete={handleDeleteBoard}
+        onExport={handleExportBoard}
+        onImport={handleImportBoard}
       />
     </div>
   );
