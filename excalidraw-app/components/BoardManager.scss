@@ -499,3 +499,53 @@
   background: #f2f2f2;
   color: #0f0f0f;
 }
+
+
+.oneboard-projects-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oneboard-projects-import {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--color-border, #777);
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.oneboard-projects-import:hover {
+  background: var(--color-surface-hover, rgba(127, 127, 127, 0.12));
+}
+
+.oneboard-projects-import:active,
+.oneboard-projects-create:active,
+.oneboard-project-menu button:active,
+.oneboard-project-more:active,
+.oneboard-projects-close:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.oneboard-project-menu button {
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+@media (max-width: 520px) {
+  .oneboard-projects-toolbar-actions {
+    gap: 6px;
+  }
+
+  .oneboard-projects-import,
+  .oneboard-projects-create {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+}
