@@ -67,7 +67,7 @@ const safeFileName = (name: string) =>
     .slice(0, 70) || "Untitled board";
 
 const getProjectFileName = (id: string, name: string) =>
-  \`\${safeFileName(name)}-\${id.slice(0, 8)}.oneboard\`;
+  `${safeFileName(name)}-${id.slice(0, 8)}.oneboard`;
 
 const writeProjectToFolder = async (
   folder: DirectoryHandle,
