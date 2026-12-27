@@ -376,36 +376,28 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 2.3 * 1024 ** 2, // 2.3MB
         },
         manifest: {
-          short_name: "Excalidraw",
-          name: "Excalidraw",
+          short_name: "OneBoard",
+          name: "OneBoard — Collaborative Whiteboard",
           description:
-            "Excalidraw is a whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.",
+            "OneBoard is a collaborative whiteboard for sketches, diagrams, notes, and visual thinking.",
           icons: [
             {
-              src: "android-chrome-192x192.png",
-              sizes: "192x192",
-              type: "image/png",
+              src: "/oneboard-mark.svg",
+              sizes: "any",
+              type: "image/svg+xml",
+              purpose: "any",
             },
             {
-              src: "apple-touch-icon.png",
-              type: "image/png",
-              sizes: "180x180",
-            },
-            {
-              src: "favicon-32x32.png",
-              sizes: "32x32",
-              type: "image/png",
-            },
-            {
-              src: "favicon-16x16.png",
-              sizes: "16x16",
-              type: "image/png",
+              src: "/oneboard-maskable.svg",
+              sizes: "any",
+              type: "image/svg+xml",
+              purpose: "maskable",
             },
           ],
           start_url: "/",
-          id: "excalidraw",
+          id: "oneboard",
           display: "standalone",
-          theme_color: "#121212",
+          theme_color: "#58CC02",
           background_color: "#ffffff",
           file_handlers: [
             {
