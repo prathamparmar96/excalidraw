@@ -107,7 +107,6 @@ import {
 
 import { updateStaleImageStatuses } from "./data/FileManager";
 import {
-  autosaveOneBoardProject,
   chooseOneBoardAutosaveFolder,
   exportOneBoardProjectFile,
   importOneBoardProjectFile,
@@ -1279,13 +1278,6 @@ const ExcalidrawWrapper = () => {
       !isSwitchingProjectRef.current &&
       !isCollaborating
     ) {
-      autosaveOneBoardProject(
-        activeProjectIdRef.current,
-        appState.name?.trim() || "Untitled board",
-        elements,
-        appState,
-        files,
-      );
       queueOneBoardProjectSave(
         activeProjectIdRef.current,
         elements,
