@@ -1628,6 +1628,7 @@ const ExcalidrawWrapper = () => {
         open={isBoardManagerOpen}
         projects={projects}
         activeProjectId={activeProjectId}
+        isDark={editorTheme === "dark"}
         onClose={() => setIsBoardManagerOpen(false)}
         onCreate={handleCreateBoard}
         onOpen={handleOpenBoard}
