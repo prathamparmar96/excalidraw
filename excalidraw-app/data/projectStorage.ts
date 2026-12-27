@@ -483,6 +483,7 @@ export const saveOneBoardProjectToAutosaveFolder = async (id: string) => {
 
 export const deleteOneBoardProject = async (id: string) => {
   const projects = await listOneBoardProjects();
+  const projectToDelete = await getOneBoardProject(id);
   if (projects.length <= 1) {
     throw new Error("Keep at least one board in your workspace.");
   }
@@ -506,9 +507,8 @@ export const deleteOneBoardProject = async (id: string) => {
   }
   try {
     const folder = await getFolder();
-    const project = await getOneBoardProject(id);
-    if (folder && project?.name && folder.removeEntry) {
-      await folder.removeEntry(getProjectFileName(id, project.name)).catch(() => {});
+    if (folder && projectToDelete?.name && folder.removeEntry) {
+      await folder.removeEntry(getProjectFileName(id, projectToDelete.name)).catch(() => {});
     }
   } catch (error) {
     console.error("OneBoard could not remove the deleted board's folder backup:", error);
