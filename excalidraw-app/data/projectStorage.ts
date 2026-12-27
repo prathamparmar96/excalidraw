@@ -290,6 +290,14 @@ export const saveOneBoardProject = async (id: string, scene: string) => {
       item.id === id ? { ...item, updatedAt: project.updatedAt } : item,
     ),
   );
+  // The browser database remains the primary recovery copy. Folder writes are
+  // an additional portable backup and must never block the local autosave.
+  try {
+    const folder = await getFolder();
+    if (folder) await writeProjectToFolder(folder, id, project.name, scene);
+  } catch (error) {
+    console.error("OneBoard folder backup failed; the browser copy is safe:", error);
+  }
 };
 
 type BoardSaveSnapshot = {
