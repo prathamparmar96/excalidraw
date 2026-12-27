@@ -304,3 +304,167 @@
     transition: none !important;
   }
 }
+
+
+/* OneBoard theme refinement: stronger contrast and consistent tactile feedback. */
+.oneboard-app .excalidraw {
+  /* Light theme: clean warm-white surfaces with readable charcoal text. */
+  --color-primary: #397600;
+  --color-primary-darker: #2f6500;
+  --color-primary-darkest: #244d00;
+  --color-primary-light: #e5f7d4;
+  --color-primary-light-darker: #d3efb8;
+  --color-primary-hover: #2f6500;
+  --color-brand-hover: #2f6500;
+  --color-brand-active: #244d00;
+  --color-selection: #58a700;
+  --color-promo: #397600;
+  --color-surface-primary-container: #e5f7d4;
+  --color-surface-high: #ffffff;
+  --color-surface-mid: #f7faf4;
+  --color-surface-low: #edf3e8;
+  --color-border-outline-variant: #c7d8ba;
+  --focus-highlight-color: #087db5;
+
+  color-scheme: light;
+}
+
+.oneboard-app .excalidraw.theme--dark {
+  /* Dark theme: brighter controls, clearer borders and legible secondary text. */
+  --color-primary: #a4f04a;
+  --color-primary-darker: #89e219;
+  --color-primary-darkest: #58a700;
+  --color-primary-light: #344b25;
+  --color-primary-light-darker: #435f30;
+  --color-primary-hover: #c0ff78;
+  --color-brand-hover: #c0ff78;
+  --color-brand-active: #89e219;
+  --color-selection: #a4f04a;
+  --color-promo: #a4f04a;
+  --color-on-primary-container: #efffe1;
+  --color-surface-primary-container: #344b25;
+  --color-surface-high: #343a32;
+  --color-surface-mid: #2b3129;
+  --color-surface-low: #222820;
+  --color-border-outline-variant: #596a4e;
+  --focus-highlight-color: #55c8ff;
+  color-scheme: dark;
+}
+
+/* Menus, popovers, dialogs and toolbars should never disappear into the canvas. */
+.oneboard-app .excalidraw .dropdown-menu-container,
+.oneboard-app .excalidraw .App-menu,
+.oneboard-app .excalidraw .Island,
+.oneboard-app .excalidraw .popover,
+.oneboard-app .excalidraw .context-menu,
+.oneboard-app .excalidraw .Dialog {
+  border-color: var(--color-border-outline-variant);
+}
+
+.oneboard-app .excalidraw .dropdown-menu-item,
+.oneboard-app .excalidraw .welcome-screen-menu-item,
+.oneboard-app .excalidraw .Dialog__action-button,
+.oneboard-app .excalidraw .excalidraw-button {
+  border-radius: 0.55rem;
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.oneboard-app .excalidraw .dropdown-menu-item:hover,
+.oneboard-app .excalidraw .welcome-screen-menu-item:hover {
+  background-color: var(--color-surface-low);
+}
+
+.oneboard-app .excalidraw.theme--dark .dropdown-menu-item,
+.oneboard-app .excalidraw.theme--dark .welcome-screen-menu-item,
+.oneboard-app .excalidraw.theme--dark .Dialog__action-button,
+.oneboard-app .excalidraw.theme--dark .excalidraw-button {
+  color: #f1f6ec;
+}
+
+.oneboard-app .excalidraw.theme--dark .dropdown-menu-item:hover,
+.oneboard-app .excalidraw.theme--dark .welcome-screen-menu-item:hover {
+  background-color: #414b3b;
+  color: #ffffff;
+}
+
+.oneboard-app .excalidraw.theme--dark .dropdown-menu-item svg,
+.oneboard-app .excalidraw.theme--dark .ToolIcon__icon svg,
+.oneboard-app .excalidraw.theme--dark .App-toolbar button svg {
+  opacity: 1;
+}
+
+/* Tactile press-down feedback for native buttons, toolbar tools and menu actions. */
+.oneboard-app .excalidraw button:not(:disabled),
+.oneboard-app .excalidraw [role="button"]:not([aria-disabled="true"]),
+.oneboard-app .excalidraw .dropdown-menu-item,
+.oneboard-app .excalidraw .welcome-screen-menu-item,
+.oneboard-app .excalidraw .Dialog__action-button,
+.oneboard-app .excalidraw .excalidraw-button,
+.oneboard-app .excalidraw .main-menu-trigger,
+.oneboard-app .excalidraw .help-icon,
+.oneboard-app .excalidraw .link-button {
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.oneboard-app .excalidraw button:not(:disabled),
+.oneboard-app .excalidraw [role="button"]:not([aria-disabled="true"]),
+.oneboard-app .excalidraw .dropdown-menu-item,
+.oneboard-app .excalidraw .welcome-screen-menu-item,
+.oneboard-app .excalidraw .Dialog__action-button,
+.oneboard-app .excalidraw .excalidraw-button,
+.oneboard-app .excalidraw .main-menu-trigger,
+.oneboard-app .excalidraw .help-icon,
+.oneboard-app .excalidraw .link-button {
+  box-shadow: 0 2px 0 rgba(35, 55, 25, 0.22);
+}
+
+.oneboard-app .excalidraw button:not(:disabled):active,
+.oneboard-app .excalidraw [role="button"]:not([aria-disabled="true"]):active,
+.oneboard-app .excalidraw .dropdown-menu-item:active,
+.oneboard-app .excalidraw .welcome-screen-menu-item:active,
+.oneboard-app .excalidraw .Dialog__action-button:active,
+.oneboard-app .excalidraw .excalidraw-button:active,
+.oneboard-app .excalidraw .main-menu-trigger:active,
+.oneboard-app .excalidraw .help-icon:active,
+.oneboard-app .excalidraw .link-button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.oneboard-app .excalidraw .ToolIcon__icon {
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.oneboard-app .excalidraw .ToolIcon_type_button:active .ToolIcon__icon,
+.oneboard-app .excalidraw .ToolIcon_type_toggle:active .ToolIcon__icon {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.oneboard-app .excalidraw.theme--dark .ToolIcon__icon {
+  color: #f1f6ec;
+}
+
+.oneboard-app .excalidraw :focus-visible {
+  outline: 2px solid var(--focus-highlight-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oneboard-app .excalidraw button,
+  .oneboard-app .excalidraw [role="button"],
+  .oneboard-app .excalidraw .dropdown-menu-item,
+  .oneboard-app .excalidraw .welcome-screen-menu-item,
+  .oneboard-app .excalidraw .ToolIcon__icon {
+    transition: none !important;
+  }
+}
