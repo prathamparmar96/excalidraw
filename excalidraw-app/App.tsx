@@ -1539,11 +1539,14 @@ const ExcalidrawWrapper = () => {
           onChooseAutosaveFolder={async () => {
             try {
               await chooseOneBoardAutosaveFolder();
-              if (activeProjectIdRef.current) {
-                await saveActiveBoard();
-                await saveOneBoardProjectToAutosaveFolder(activeProjectIdRef.current);
-              }
-              setErrorMessage("Autosave folder selected. Each board will now get its own .oneboard file in that folder.");
+              await saveActiveBoard();
+              const savedBoards = await listOneBoardProjects();
+              await Promise.all(
+                savedBoards.map((board) =>
+                  saveOneBoardProjectToAutosaveFolder(board.id),
+                ),
+              );
+              setErrorMessage("Autosave folder selected. Every board now has its own .oneboard file in that folder.");
             } catch (error: any) {
               setErrorMessage(error?.message || "Could not select or write to the autosave folder.");
             }
