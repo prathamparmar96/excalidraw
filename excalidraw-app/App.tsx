@@ -409,6 +409,10 @@ const ExcalidrawWrapper = () => {
   const activeProjectIdRef = useRef<string | null>(null);
   const isSwitchingProjectRef = useRef(false);
   const projectsInitializedRef = useRef(false);
+  const editorInitializedRef = useRef(false);
+  const initializeProjectsRef = useRef<(() => Promise<void>) | null>(null);
+  const isCollaboratingRef = useRef(isCollaborating);
+  isCollaboratingRef.current = isCollaborating;
 
   const getCurrentBoardSnapshot = useCallback(() => {
     if (!excalidrawAPI) return null;
@@ -474,7 +478,7 @@ const ExcalidrawWrapper = () => {
   );
 
   useEffect(() => {
-    if (!excalidrawAPI || projectsInitializedRef.current || isCollaborating) return;
+    if (!excalidrawAPI || projectsInitializedRef.current) return;
     let cancelled = false;
 
     const initializeProjects = async () => {
@@ -515,17 +519,32 @@ const ExcalidrawWrapper = () => {
       }
     };
 
+    initializeProjectsRef.current = initializeProjects;
+
     // Initialize only after Excalidraw has finished applying initialData
     // (local recovery, imported scenes, or incoming collaboration state).
     const unsubscribe = excalidrawAPI.onEvent("editor:initialize", () => {
-      void initializeProjects();
+      editorInitializedRef.current = true;
+      if (!isCollaboratingRef.current) {
+        void initializeProjects();
+      }
     });
 
     return () => {
       cancelled = true;
       unsubscribe();
     };
-  }, [excalidrawAPI, activateBoard, isCollaborating]);
+  }, [excalidrawAPI, activateBoard]);
+
+  useEffect(() => {
+    if (
+      !isCollaborating &&
+      editorInitializedRef.current &&
+      !projectsInitializedRef.current
+    ) {
+      void initializeProjectsRef.current?.();
+    }
+  }, [isCollaborating]);
 
   const handleCreateBoard = useCallback(async () => {
     if (!excalidrawAPI) return;
