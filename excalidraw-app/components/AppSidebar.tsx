@@ -1,6 +1,5 @@
 /**
- * OneBoard keeps the optional Excalidraw+ comments and presentation promos
- * out of the editor sidebar. The editor's built-in sidebars are provided by
- * the shared Excalidraw component itself.
+ * OneBoard keeps optional third-party cloud promotions out of the editor
+ * sidebar. Built-in editor panels remain provided by the shared editor.
  */
 export const AppSidebar = () => null;
