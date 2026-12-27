@@ -19,6 +19,8 @@ type DirectoryHandle = {
 const DB_NAME = "oneboard-project-storage";
 const STORE_NAME = "settings";
 const FOLDER_KEY = "autosave-folder";
+const ONEBOARD_FILE_FORMAT = "oneboard-project";
+const ONEBOARD_FILE_VERSION = 1;
 
 const openSettingsDB = () =>
   new Promise<IDBDatabase>((resolve, reject) => {
@@ -81,7 +83,18 @@ const writeProjectToFolder = async (
     { create: true },
   );
   const writable = await fileHandle.createWritable();
-  await writable.write(new Blob([scene], { type: "application/json" }));
+  const portableProject = {
+    format: ONEBOARD_FILE_FORMAT,
+    version: ONEBOARD_FILE_VERSION,
+    name,
+    exportedAt: new Date().toISOString(),
+    scene,
+  };
+  await writable.write(
+    new Blob([JSON.stringify(portableProject)], {
+      type: "application/vnd.oneboard.project+json",
+    }),
+  );
   await writable.close();
 };
 
@@ -412,9 +425,6 @@ export const duplicateOneBoardProject = async (id: string) => {
 
 // Portable project files contain the complete serialized scene and embedded files.
 // They can be moved to another device and imported without a cloud account.
-const ONEBOARD_FILE_FORMAT = "oneboard-project";
-const ONEBOARD_FILE_VERSION = 1;
-
 export const exportOneBoardProjectFile = async (id: string) => {
   const project = await getOneBoardProject(id);
   if (!project) throw new Error("This board no longer exists.");
