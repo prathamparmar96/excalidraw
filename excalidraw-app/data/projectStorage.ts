@@ -181,7 +181,14 @@ export const listOneBoardProjects = async (): Promise<
 > => {
   const projects =
     (await readSettingValue<OneBoardProjectSummary[]>(BOARDS_INDEX_KEY)) || [];
-  return [...projects].sort((a, b) => b.updatedAt - a.updatedAt);
+  return projects
+    .map(({ id, name, createdAt, updatedAt }) => ({
+      id,
+      name,
+      createdAt,
+      updatedAt,
+    }))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
 };
 
 export const getOneBoardProject = async (
@@ -212,7 +219,12 @@ export const createOneBoardProject = async (
   const projects = await listOneBoardProjects();
   await writeSettingValue(`${BOARD_RECORD_PREFIX}${project.id}`, project);
   await writeSettingValue(BOARDS_INDEX_KEY, [
-    project,
+    {
+      id: project.id,
+      name: project.name,
+      createdAt: project.createdAt,
+      updatedAt: project.updatedAt,
+    },
     ...projects.filter((item) => item.id !== project.id),
   ]);
   return {
