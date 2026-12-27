@@ -475,15 +475,9 @@ const ExcalidrawWrapper = () => {
   useEffect(() => {
     if (!excalidrawAPI || projectsInitializedRef.current) return;
     let cancelled = false;
-    let timer: number | undefined;
 
     const initializeProjects = async () => {
       if (cancelled || excalidrawAPI.isDestroyed) return;
-      if (excalidrawAPI.getAppState().isLoading) {
-        timer = window.setTimeout(initializeProjects, 100);
-        return;
-      }
-
       projectsInitializedRef.current = true;
       try {
         let storedProjects = await listOneBoardProjects();
@@ -519,10 +513,15 @@ const ExcalidrawWrapper = () => {
       }
     };
 
-    void initializeProjects();
+    // Initialize only after Excalidraw has finished applying initialData
+    // (local recovery, imported scenes, or incoming collaboration state).
+    const unsubscribe = excalidrawAPI.onEvent("editor:initialize", () => {
+      void initializeProjects();
+    });
+
     return () => {
       cancelled = true;
-      if (timer !== undefined) window.clearTimeout(timer);
+      unsubscribe();
     };
   }, [excalidrawAPI, activateBoard]);
 
