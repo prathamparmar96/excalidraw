@@ -397,8 +397,8 @@ export default defineConfig(({ mode }) => {
           start_url: "/",
           id: "oneboard",
           display: "standalone",
-          theme_color: "#58CC02",
-          background_color: "#ffffff",
+          theme_color: "#0f0f0f",
+          background_color: "#0f0f0f",
           file_handlers: [
             {
               action: "/",
