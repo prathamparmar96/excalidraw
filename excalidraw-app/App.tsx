@@ -957,7 +957,7 @@ const ExcalidrawWrapper = () => {
   return (
     <div
       style={{ height: "100%" }}
-      className={clsx("excalidraw-app", {
+      className={clsx("excalidraw-app", "oneboard-app", {
         "is-collaborating": isCollaborating,
       })}
     >
