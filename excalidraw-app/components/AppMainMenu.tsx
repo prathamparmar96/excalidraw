@@ -15,6 +15,7 @@ export const AppMainMenu: React.FC<{
   isCollabEnabled: boolean;
   theme: Theme | "system";
   refresh: () => void;
+  onChooseAutosaveFolder: () => void;
 }> = React.memo((props) => {
   return (
     <MainMenu>
@@ -22,6 +23,10 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.SaveToActiveFile />
       <MainMenu.DefaultItems.Export />
       <MainMenu.DefaultItems.SaveAsImage />
+      <MainMenu.Separator />
+      <MainMenu.Item onSelect={props.onChooseAutosaveFolder}>
+        Choose autosave folder…
+      </MainMenu.Item>
       {props.isCollabEnabled && (
         <MainMenu.DefaultItems.LiveCollaborationTrigger
           isCollaborating={props.isCollaborating}
